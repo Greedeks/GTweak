@@ -337,6 +337,15 @@ namespace GTweak.Modules.Common
             {
                 get
                 {
+                    foreach (string folder in new[] { "System32", "SysWOW64" })
+                    {
+                        string path = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), folder, "OneDriveSetup.exe");
+                        if (File.Exists(path))
+                        {
+                            return path;
+                        }
+                    }
+
                     foreach (var (key, value) in Registry.OneDriveSetupKeys)
                     {
                         string rawValue = RegistryHelper.GetValue<string>(key, value, null);
@@ -369,20 +378,24 @@ namespace GTweak.Modules.Common
 
                     foreach (string instance in OneDriveInstances)
                     {
-                        string root = Path.GetDirectoryName(instance);
-                        if (!Directory.Exists(root))
+                        try
                         {
-                            continue;
-                        }
-
-                        foreach (string dir in Directory.GetDirectories(root))
-                        {
-                            string setup = Path.Combine(dir, "OneDriveSetup.exe");
-                            if (File.Exists(setup))
+                            string root = Path.GetDirectoryName(instance);
+                            if (!Directory.Exists(root))
                             {
-                                return setup;
+                                continue;
+                            }
+
+                            foreach (string dir in Directory.GetDirectories(root))
+                            {
+                                string setup = Path.Combine(dir, "OneDriveSetup.exe");
+                                if (File.Exists(setup))
+                                {
+                                    return setup;
+                                }
                             }
                         }
+                        catch (Exception ex) { ErrorLogger.LogDebug(ex); }
                     }
 
                     return string.Empty;
