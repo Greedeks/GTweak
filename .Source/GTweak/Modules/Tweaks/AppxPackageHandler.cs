@@ -349,7 +349,7 @@ namespace GTweak.Modules.Tweaks
         private static void PostRemoveEdge(bool removeWebView)
         {
             string[] processes = { "msedge", "edge", "edgeupdate", "edgeupdatem", "msedgewebview2", "microsoftedgeupdate", "msedgewebviewhost", "msedgeuserbroker", "usocoreworker", "widgets", "microsoftedgesh", "microsoftedgecp", "microsoftedge" };
-            CommandExecutor.RunCommandAsTrustedInstaller("/c taskkill /f " + string.Join(" ", processes.Select(p => $"/im {p}.exe")));
+            CommandExecutor.InvokeRunCommandAsTrustedInstaller("/c taskkill /f " + string.Join(" ", processes.Select(p => $"/im {p}.exe"))).GetAwaiter().GetResult();
 
             string setup = PathTargets.Executable.EdgeSetup;
             string stub = PathTargets.Executable.EdgeTempStub;

@@ -406,6 +406,21 @@ namespace GTweak.Modules.Common
             {
                 get
                 {
+                    foreach (string key in new[] { @"HKEY_LOCAL_MACHINE\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge", @"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge", })
+                    {
+                        string raw = RegistryHelper.GetValue<string>(key, "UninstallString", null);
+                        if (string.IsNullOrWhiteSpace(raw))
+                        {
+                            continue;
+                        }
+
+                        string path = ExtractExecutablePath(raw);
+                        if (!string.IsNullOrEmpty(path) && File.Exists(path))
+                        {
+                            return path;
+                        }
+                    }
+
                     string root = Path.Combine(Folders.Edge, "Application");
                     if (Directory.Exists(root))
                     {
@@ -416,10 +431,7 @@ namespace GTweak.Modules.Common
                                 return file;
                             }
                         }
-                        catch (Exception ex)
-                        {
-                            ErrorLogger.LogDebug(ex);
-                        }
+                        catch (Exception ex) { ErrorLogger.LogDebug(ex); }
                     }
 
                     return string.Empty;
