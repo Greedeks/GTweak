@@ -20,6 +20,13 @@ namespace GTweak.Modules.Configuration
 {
     internal sealed class HardwareProvider : NetworkProvider
     {
+        private static readonly EnumerationOptions WmiOptions = new EnumerationOptions
+        {
+            ReturnImmediately = true,
+            Rewindable = false,
+            Timeout = TimeSpan.FromSeconds(5)
+        };
+
         internal static bool isMsftAvailable = false;
 
         internal static (string Code, string Region) GetCurrentSystemLang()
@@ -55,7 +62,7 @@ namespace GTweak.Modules.Configuration
         {
             string nameProfile = string.Empty;
 
-            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", $"select FullName from Win32_UserAccount where domain='{Environment.UserDomainName}' and name='{Environment.UserName.ToLowerInvariant()}'", new EnumerationOptions { ReturnImmediately = true }))
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", $"select FullName from Win32_UserAccount where domain='{Environment.UserDomainName}' and name='{Environment.UserName.ToLowerInvariant()}'", WmiOptions))
             {
                 foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                 {
@@ -75,7 +82,7 @@ namespace GTweak.Modules.Configuration
             {
                 try
                 {
-                    using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\microsoft\windows\storage", "select FriendlyName from MSFT_PhysicalDisk", new EnumerationOptions { ReturnImmediately = true });
+                    using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\microsoft\windows\storage", "select FriendlyName from MSFT_PhysicalDisk", WmiOptions);
                     using ManagementObjectCollection results = searcher.Get();
                     isMsftAvailable = results?.Count > 0;
 
@@ -158,7 +165,7 @@ namespace GTweak.Modules.Configuration
             int revisionNumber = RegistryHelper.GetValue(regPath, "UBR", 0);
             string release = RegistryHelper.GetValue(regPath, "DisplayVersion", string.Empty);
 
-            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Caption, Description, OSArchitecture, BuildNumber, Version from Win32_OperatingSystem", new EnumerationOptions { ReturnImmediately = true }))
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Caption, Description, OSArchitecture, BuildNumber, Version from Win32_OperatingSystem", WmiOptions))
             {
                 foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                 {
@@ -190,7 +197,7 @@ namespace GTweak.Modules.Configuration
             }
             catch { Bios.Mode = string.Empty; }
 
-            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, Caption, Description, SMBIOSBIOSVersion, SerialNumber from Win32_BIOS", new EnumerationOptions { ReturnImmediately = true }))
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, Caption, Description, SMBIOSBIOSVersion, SerialNumber from Win32_BIOS", WmiOptions))
             {
                 foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                 {
@@ -210,7 +217,7 @@ namespace GTweak.Modules.Configuration
 
         private void GetMotherboardInfo()
         {
-            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Manufacturer, Product, Version, SerialNumber from Win32_BaseBoard", new EnumerationOptions { ReturnImmediately = true }))
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Manufacturer, Product, Version, SerialNumber from Win32_BaseBoard", WmiOptions))
             {
                 foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                 {
@@ -289,7 +296,7 @@ namespace GTweak.Modules.Configuration
 
         private void GetProcessorInfo()
         {
-            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, CurrentClockSpeed, MaxClockSpeed, NumberOfCores, NumberOfLogicalProcessors from Win32_Processor", new EnumerationOptions { ReturnImmediately = true }))
+            using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, CurrentClockSpeed, MaxClockSpeed, NumberOfCores, NumberOfLogicalProcessors from Win32_Processor", WmiOptions))
             {
                 foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                 {
@@ -373,7 +380,7 @@ namespace GTweak.Modules.Configuration
                 return (false, string.Empty, string.Empty);
             }
 
-            using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, AdapterRAM, PNPDeviceID from Win32_VideoController", new EnumerationOptions { ReturnImmediately = true });
+            using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, AdapterRAM, PNPDeviceID from Win32_VideoController", WmiOptions);
             foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
             {
                 using (managementObj)
@@ -396,7 +403,7 @@ namespace GTweak.Modules.Configuration
         /// </summary>
         private void GetMemoryInfo()
         {
-            using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Manufacturer, Name, Caption, Description, Tag, Capacity, ConfiguredClockSpeed, Speed, SMBIOSMemoryType from Win32_PhysicalMemory", new EnumerationOptions { ReturnImmediately = true });
+            using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Manufacturer, Name, Caption, Description, Tag, Capacity, ConfiguredClockSpeed, Speed, SMBIOSMemoryType from Win32_PhysicalMemory", WmiOptions);
             foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
             {
                 using (managementObj)
@@ -421,86 +428,90 @@ namespace GTweak.Modules.Configuration
         {
             List<StorageInfo> result = new List<StorageInfo>();
 
-            static string GetStorageType(object mediaType, string deviceId, ushort busType, string interfaceType)
+            try
             {
-                string storageType = HardwareMappings.MediaTypeMap.FirstOrDefault(x => x.Keys != null && x.Keys.Any(k => k is string ks && mediaType is string ms ? string.Equals(ks, ms, StringComparison.OrdinalIgnoreCase) : Equals(k, mediaType))).Type ?? StorageTypeLabels.Unspecified;
+                static string GetStorageType(object mediaType, string deviceId, ushort busType, string interfaceType)
+                {
+                    string storageType = HardwareMappings.MediaTypeMap.FirstOrDefault(x => x.Keys != null && x.Keys.Any(k => k is string ks && mediaType is string ms ? string.Equals(ks, ms, StringComparison.OrdinalIgnoreCase) : Equals(k, mediaType))).Type ?? StorageTypeLabels.Unspecified;
+
+                    if (isMsftAvailable)
+                    {
+                        storageType = HardwareMappings.BusTypeMap.FirstOrDefault(map => map.BusType == busType).StorageType ?? StorageTypeLabels.Unspecified;
+                    }
+                    else
+                    {
+                        if ((storageType == StorageTypeLabels.Unspecified || storageType == StorageTypeLabels.HDD) && (string.IsNullOrEmpty(interfaceType) || interfaceType.IndexOf("USB", StringComparison.OrdinalIgnoreCase) >= 0))
+                        {
+                            return StorageTypeLabels.USB;
+                        }
+                    }
+
+                    if (storageType != StorageTypeLabels.Unspecified)
+                    {
+                        string lowLevelType = StorageTypeIdentifier.GetStorageKind(deviceId ?? string.Empty) ?? string.Empty;
+                        if (!string.IsNullOrEmpty(lowLevelType) && lowLevelType != StorageTypeLabels.Unspecified)
+                        {
+                            return lowLevelType;
+                        }
+                    }
+
+                    if (storageType == StorageTypeLabels.Unspecified && !string.IsNullOrEmpty(deviceId))
+                    {
+                        return StorageTypeIdentifier.GetStorageKind(deviceId ?? string.Empty) ?? StorageTypeLabels.Unspecified;
+                    }
+
+                    return storageType;
+                }
 
                 if (isMsftAvailable)
                 {
-                    storageType = HardwareMappings.BusTypeMap.FirstOrDefault(map => map.BusType == busType).StorageType ?? StorageTypeLabels.Unspecified;
+                    using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\microsoft\windows\storage", "select DeviceId, FriendlyName, Model, Description, MediaType, Size, BusType from MSFT_PhysicalDisk", WmiOptions);
+                    foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
+                    {
+                        using (managementObj)
+                        {
+                            string data = new[] { "FriendlyName", "Model", "Description" }.Select(p => managementObj[p] as string).FirstOrDefault(s => !string.IsNullOrEmpty(s)) ?? string.Empty;
+                            ushort mediaType = managementObj["MediaType"] is IConvertible m ? Convert.ToUInt16(m) : (ushort)0;
+                            ushort busType = managementObj["BusType"] is IConvertible b ? Convert.ToUInt16(b) : (ushort)0;
+                            uint diskIndex = Convert.ToUInt32(managementObj["DeviceId"] ?? 0);
+                            string storageType = GetStorageType(mediaType, $@"\\.\PhysicalDrive{diskIndex}", busType, default);
+
+                            result.Add(new StorageInfo
+                            {
+                                Data = data,
+                                Capacity = SizeCalculationHelper(Convert.ToUInt64(managementObj["Size"] ?? 0UL)),
+                                StorageType = storageType,
+                                DriveLetters = GetDriveLetters(diskIndex)
+                            });
+                        }
+                    }
                 }
                 else
                 {
-                    if ((storageType == StorageTypeLabels.Unspecified || storageType == StorageTypeLabels.HDD) && (string.IsNullOrEmpty(interfaceType) || interfaceType.IndexOf("USB", StringComparison.OrdinalIgnoreCase) >= 0))
+                    using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select DeviceID, Model, Caption, Size, MediaType, InterfaceType from Win32_DiskDrive", WmiOptions);
+                    foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                     {
-                        return StorageTypeLabels.USB;
-                    }
-                }
-
-                if (storageType != StorageTypeLabels.Unspecified)
-                {
-                    string lowLevelType = StorageTypeIdentifier.GetStorageKind(deviceId ?? string.Empty) ?? string.Empty;
-                    if (!string.IsNullOrEmpty(lowLevelType) && lowLevelType != StorageTypeLabels.Unspecified)
-                    {
-                        return lowLevelType;
-                    }
-                }
-
-                if (storageType == StorageTypeLabels.Unspecified && !string.IsNullOrEmpty(deviceId))
-                {
-                    return StorageTypeIdentifier.GetStorageKind(deviceId ?? string.Empty) ?? StorageTypeLabels.Unspecified;
-                }
-
-                return storageType;
-            }
-
-            if (isMsftAvailable)
-            {
-                using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\microsoft\windows\storage", "select DeviceId, FriendlyName, Model, Description, MediaType, Size, BusType from MSFT_PhysicalDisk", new EnumerationOptions { ReturnImmediately = true });
-                foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
-                {
-                    using (managementObj)
-                    {
-                        string data = new[] { "FriendlyName", "Model", "Description" }.Select(p => managementObj[p] as string).FirstOrDefault(s => !string.IsNullOrEmpty(s)) ?? string.Empty;
-                        ushort mediaType = managementObj["MediaType"] is IConvertible m ? Convert.ToUInt16(m) : (ushort)0;
-                        ushort busType = managementObj["BusType"] is IConvertible b ? Convert.ToUInt16(b) : (ushort)0;
-                        uint diskIndex = Convert.ToUInt32(managementObj["DeviceId"] ?? 0);
-                        string storageType = GetStorageType(mediaType, $@"\\.\PhysicalDrive{diskIndex}", busType, default);
-
-                        result.Add(new StorageInfo
+                        using (managementObj)
                         {
-                            Data = data,
-                            Capacity = SizeCalculationHelper(Convert.ToUInt64(managementObj["Size"] ?? 0UL)),
-                            StorageType = storageType,
-                            DriveLetters = GetDriveLetters(diskIndex)
-                        });
-                    }
-                }
-            }
-            else
-            {
-                using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select DeviceID, Model, Caption, Size, MediaType, InterfaceType from Win32_DiskDrive", new EnumerationOptions { ReturnImmediately = true });
-                foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
-                {
-                    using (managementObj)
-                    {
-                        string data = new[] { "Model", "Caption" }.Select(p => managementObj[p] as string).FirstOrDefault(s => !string.IsNullOrEmpty(s)) ?? string.Empty;
-                        string mediaType = managementObj["MediaType"]?.ToString() ?? string.Empty;
-                        string interfaceType = managementObj["InterfaceType"]?.ToString() ?? string.Empty;
-                        string deviceId = managementObj["DeviceID"] as string ?? string.Empty;
-                        string storageType = GetStorageType(mediaType, deviceId, default, interfaceType);
-                        uint.TryParse(deviceId.Replace(@"\\.\PHYSICALDRIVE", "").Replace(@"\\.\PhysicalDrive", ""), out uint diskIndex);
+                            string data = new[] { "Model", "Caption" }.Select(p => managementObj[p] as string).FirstOrDefault(s => !string.IsNullOrEmpty(s)) ?? string.Empty;
+                            string mediaType = managementObj["MediaType"]?.ToString() ?? string.Empty;
+                            string interfaceType = managementObj["InterfaceType"]?.ToString() ?? string.Empty;
+                            string deviceId = managementObj["DeviceID"] as string ?? string.Empty;
+                            string storageType = GetStorageType(mediaType, deviceId, default, interfaceType);
+                            uint.TryParse(deviceId.Replace(@"\\.\PHYSICALDRIVE", "").Replace(@"\\.\PhysicalDrive", ""), out uint diskIndex);
 
-                        result.Add(new StorageInfo
-                        {
-                            Data = data,
-                            Capacity = SizeCalculationHelper(Convert.ToUInt64(managementObj["Size"] ?? 0UL)),
-                            StorageType = storageType,
-                            DriveLetters = GetDriveLetters(diskIndex)
-                        });
+                            result.Add(new StorageInfo
+                            {
+                                Data = data,
+                                Capacity = SizeCalculationHelper(Convert.ToUInt64(managementObj["Size"] ?? 0UL)),
+                                StorageType = storageType,
+                                DriveLetters = GetDriveLetters(diskIndex)
+                            });
+                        }
                     }
                 }
             }
+            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
 
             return result;
 
@@ -512,7 +523,7 @@ namespace GTweak.Modules.Configuration
 
             try
             {
-                using ManagementObjectSearcher partSearcher = new ManagementObjectSearcher(@"root\cimv2", $"select DeviceID from Win32_DiskPartition where DiskIndex = {diskIndex}", new EnumerationOptions { ReturnImmediately = true });
+                using ManagementObjectSearcher partSearcher = new ManagementObjectSearcher(@"root\cimv2", $"select DeviceID from Win32_DiskPartition where DiskIndex = {diskIndex}", WmiOptions);
                 foreach (ManagementObject partition in partSearcher.Get().Cast<ManagementObject>())
                 {
                     using (partition)
@@ -523,7 +534,7 @@ namespace GTweak.Modules.Configuration
                             continue;
                         }
 
-                        using ManagementObjectSearcher logicalSearcher = new ManagementObjectSearcher(@"root\cimv2", $"associators of {{Win32_DiskPartition.DeviceID='{partitionId}'}} where AssocClass=Win32_LogicalDiskToPartition", new EnumerationOptions { ReturnImmediately = true });
+                        using ManagementObjectSearcher logicalSearcher = new ManagementObjectSearcher(@"root\cimv2", $"associators of {{Win32_DiskPartition.DeviceID='{partitionId}'}} where AssocClass=Win32_LogicalDiskToPartition", WmiOptions);
                         foreach (ManagementObject logical in logicalSearcher.Get().Cast<ManagementObject>())
                         {
                             using (logical)
@@ -588,64 +599,68 @@ namespace GTweak.Modules.Configuration
         {
             List<AudioDeviceInfo> result = new List<AudioDeviceInfo>();
 
-            static (bool isUsb, string name, bool isCapture) IsUsbAudioDevice(string deviceID)
+            try
             {
-                foreach ((string basePath, bool isCapture) in new[] { (@"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render", false), (@"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Capture", true) })
+                static (bool isUsb, string name, bool isCapture) IsUsbAudioDevice(string deviceID)
                 {
-                    using RegistryKey regKey = Registry.LocalMachine.OpenSubKey(basePath);
-                    if (regKey != null)
+                    foreach ((string basePath, bool isCapture) in new[] { (@"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render", false), (@"SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Capture", true) })
                     {
-                        foreach (string subKeyName in regKey.GetSubKeyNames())
+                        using RegistryKey regKey = Registry.LocalMachine.OpenSubKey(basePath);
+                        if (regKey != null)
                         {
-                            string propsPath = $@"HKEY_LOCAL_MACHINE\{basePath}\{subKeyName}\Properties";
-                            using RegistryKey subKey = regKey.OpenSubKey(subKeyName + @"\Properties");
-                            if (subKey != null)
+                            foreach (string subKeyName in regKey.GetSubKeyNames())
                             {
-                                string value24 = RegistryHelper.GetValue(propsPath, "{a45c254e-df1c-4efd-8020-67d146a850e0},24", string.Empty);
-                                string value8 = RegistryHelper.GetValue(propsPath, "{a8b865dd-2e3d-4094-ad97-e593a70c75d6},8", string.Empty);
-                                string value5 = RegistryHelper.GetValue(propsPath, "{a8b865dd-2e3d-4094-ad97-e593a70c75d6},5", string.Empty);
-                                string value6 = RegistryHelper.GetValue(propsPath, "{a8b865dd-2e3d-4094-ad97-e593a70c75d6},6", string.Empty);
-                                string valueID = RegistryHelper.GetValue(propsPath, "{b3f8fa53-0004-438e-9003-51a46e139bfc},2", string.Empty);
-
-                                if (!string.IsNullOrEmpty(valueID) && valueID.IndexOf(deviceID, StringComparison.OrdinalIgnoreCase) >= 0 &&
-                                   ((!string.IsNullOrEmpty(value5) && value5.IndexOf("wdma_usb.inf", StringComparison.OrdinalIgnoreCase) >= 0) ||
-                                   (!string.IsNullOrEmpty(value8) && value8.IndexOf(@"USB\Class_01", StringComparison.OrdinalIgnoreCase) >= 0) ||
-                                   (!string.IsNullOrEmpty(value6) && value6.IndexOf("USBAudio.inf", StringComparison.OrdinalIgnoreCase) >= 0) ||
-                                   (!string.IsNullOrEmpty(value24) && value24.IndexOf("usb", StringComparison.OrdinalIgnoreCase) >= 0)))
+                                string propsPath = $@"HKEY_LOCAL_MACHINE\{basePath}\{subKeyName}\Properties";
+                                using RegistryKey subKey = regKey.OpenSubKey(subKeyName + @"\Properties");
+                                if (subKey != null)
                                 {
-                                    string nameValue6 = RegistryHelper.GetValue(propsPath, "{b3f8fa53-0004-438e-9003-51a46e139bfc},6", string.Empty).Trim();
-                                    string typeNameValue2 = RegistryHelper.GetValue(propsPath, "{a45c254e-df1c-4efd-8020-67d146a850e0},2", string.Empty).Trim();
-                                    string name = nameValue6.Length > 10 && !string.Equals(nameValue6, typeNameValue2, StringComparison.OrdinalIgnoreCase) ? nameValue6 : $"{typeNameValue2} {nameValue6}";
+                                    string value24 = RegistryHelper.GetValue(propsPath, "{a45c254e-df1c-4efd-8020-67d146a850e0},24", string.Empty);
+                                    string value8 = RegistryHelper.GetValue(propsPath, "{a8b865dd-2e3d-4094-ad97-e593a70c75d6},8", string.Empty);
+                                    string value5 = RegistryHelper.GetValue(propsPath, "{a8b865dd-2e3d-4094-ad97-e593a70c75d6},5", string.Empty);
+                                    string value6 = RegistryHelper.GetValue(propsPath, "{a8b865dd-2e3d-4094-ad97-e593a70c75d6},6", string.Empty);
+                                    string valueID = RegistryHelper.GetValue(propsPath, "{b3f8fa53-0004-438e-9003-51a46e139bfc},2", string.Empty);
 
-                                    return (true, name, isCapture);
+                                    if (!string.IsNullOrEmpty(valueID) && valueID.IndexOf(deviceID, StringComparison.OrdinalIgnoreCase) >= 0 &&
+                                       ((!string.IsNullOrEmpty(value5) && value5.IndexOf("wdma_usb.inf", StringComparison.OrdinalIgnoreCase) >= 0) ||
+                                       (!string.IsNullOrEmpty(value8) && value8.IndexOf(@"USB\Class_01", StringComparison.OrdinalIgnoreCase) >= 0) ||
+                                       (!string.IsNullOrEmpty(value6) && value6.IndexOf("USBAudio.inf", StringComparison.OrdinalIgnoreCase) >= 0) ||
+                                       (!string.IsNullOrEmpty(value24) && value24.IndexOf("usb", StringComparison.OrdinalIgnoreCase) >= 0)))
+                                    {
+                                        string nameValue6 = RegistryHelper.GetValue(propsPath, "{b3f8fa53-0004-438e-9003-51a46e139bfc},6", string.Empty).Trim();
+                                        string typeNameValue2 = RegistryHelper.GetValue(propsPath, "{a45c254e-df1c-4efd-8020-67d146a850e0},2", string.Empty).Trim();
+                                        string name = nameValue6.Length > 10 && !string.Equals(nameValue6, typeNameValue2, StringComparison.OrdinalIgnoreCase) ? nameValue6 : $"{typeNameValue2} {nameValue6}";
+
+                                        return (true, name, isCapture);
+                                    }
                                 }
                             }
                         }
                     }
+
+                    return (false, string.Empty, false);
                 }
 
-                return (false, string.Empty, false);
-            }
-
-            using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select DeviceID, Name, Caption, Description, PNPDeviceID from Win32_SoundDevice where Status = 'OK'", new EnumerationOptions { ReturnImmediately = true });
-            foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
-            {
-                using (managementObj)
+                using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select DeviceID, Name, Caption, Description, PNPDeviceID from Win32_SoundDevice where Status = 'OK'", WmiOptions);
+                foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                 {
-                    (bool isUsbDevice, string usbName, bool isCapture) = IsUsbAudioDevice(managementObj["DeviceID"]?.ToString() ?? string.Empty);
-
-                    if (isUsbDevice && !string.IsNullOrEmpty(usbName))
+                    using (managementObj)
                     {
-                        result.Add(new AudioDeviceInfo { Data = usbName, IsCapture = isCapture });
-                    }
-                    else if (new[] { "Name", "Caption", "Description" }.Select(prop => managementObj[prop] as string).FirstOrDefault(info => !string.IsNullOrEmpty(info)) is string wmiName)
-                    {
-                        result.Add(new AudioDeviceInfo { Data = wmiName, IsCapture = false });
-                    }
+                        (bool isUsbDevice, string usbName, bool isCapture) = IsUsbAudioDevice(managementObj["DeviceID"]?.ToString() ?? string.Empty);
 
-                    VendorDetection.Realtek |= (managementObj["PNPDeviceID"]?.ToString().IndexOf("VEN_10EC", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
+                        if (isUsbDevice && !string.IsNullOrEmpty(usbName))
+                        {
+                            result.Add(new AudioDeviceInfo { Data = usbName, IsCapture = isCapture });
+                        }
+                        else if (new[] { "Name", "Caption", "Description" }.Select(prop => managementObj[prop] as string).FirstOrDefault(info => !string.IsNullOrEmpty(info)) is string wmiName)
+                        {
+                            result.Add(new AudioDeviceInfo { Data = wmiName, IsCapture = false });
+                        }
+
+                        VendorDetection.Realtek |= (managementObj["PNPDeviceID"]?.ToString().IndexOf("VEN_10EC", StringComparison.OrdinalIgnoreCase) ?? -1) >= 0;
+                    }
                 }
             }
+            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
 
             return result;
         }
@@ -654,20 +669,24 @@ namespace GTweak.Modules.Configuration
         {
             List<NetworkAdapterInfo> result = new List<NetworkAdapterInfo>();
 
-            using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, Description, ProductName, Manufacturer, NetConnectionStatus from Win32_NetworkAdapter where NetConnectionStatus=2 or NetConnectionStatus=7", new EnumerationOptions { ReturnImmediately = true });
-            foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
+            try
             {
-                using (managementObj)
+                using ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2", "select Name, Description, ProductName, Manufacturer, NetConnectionStatus from Win32_NetworkAdapter where NetConnectionStatus=2 or NetConnectionStatus=7", WmiOptions);
+                foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                 {
-                    string name = new string[] { "Name", "Description", "ProductName", "Manufacturer" }.Select(prop => managementObj[prop]?.ToString()).FirstOrDefault(info => !string.IsNullOrEmpty(info)) ?? string.Empty;
-                    ushort status = managementObj["NetConnectionStatus"] is IConvertible s ? Convert.ToUInt16(s) : (ushort)7;
-
-                    if (!string.IsNullOrEmpty(name))
+                    using (managementObj)
                     {
-                        result.Add(new NetworkAdapterInfo { Data = name, IsConnected = status == 2 });
+                        string name = new string[] { "Name", "Description", "ProductName", "Manufacturer" }.Select(prop => managementObj[prop]?.ToString()).FirstOrDefault(info => !string.IsNullOrEmpty(info)) ?? string.Empty;
+                        ushort status = managementObj["NetConnectionStatus"] is IConvertible s ? Convert.ToUInt16(s) : (ushort)7;
+
+                        if (!string.IsNullOrEmpty(name))
+                        {
+                            result.Add(new NetworkAdapterInfo { Data = name, IsConnected = status == 2 });
+                        }
                     }
                 }
             }
+            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
 
             return result;
         }

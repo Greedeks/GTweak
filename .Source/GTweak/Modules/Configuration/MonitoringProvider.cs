@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
@@ -15,8 +16,11 @@ namespace GTweak.Modules.Configuration
     internal class MonitoringProvider : HardwareData
     {
         internal event Action<DeviceType> HandleDevicesEvents;
+
         private readonly List<(ManagementEventWatcher watcher, EventArrivedEventHandler handler)> _watcherHandler = new List<(ManagementEventWatcher watcher, EventArrivedEventHandler handler)>();
+        private readonly object _watcherLock = new object();
         private readonly ServiceController[] _servicesList = ServiceController.GetServices();
+        private volatile bool _isMonitoring;
 
         internal enum DeviceType { All, Storage, StorageSpace, Audio, Network }
 
@@ -159,14 +163,15 @@ namespace GTweak.Modules.Configuration
             await Task.Run(() =>
             {
                 MemoryStatus memStatus = new MemoryStatus();
-                if (!GlobalMemoryStatusEx(memStatus))
+                if (!GlobalMemoryStatusEx(memStatus) || memStatus.ullTotalPhys == 0)
                 {
                     Memory.Usage = 0;
+                    return;
                 }
 
                 int totalMemory = (int)(memStatus.ullTotalPhys / 1048576);
                 int availableMemory = (int)(memStatus.ullAvailPhys / 1048576);
-                Memory.Usage = (int)((float)(totalMemory - availableMemory) / totalMemory * 100);
+                Memory.Usage = totalMemory > 0 ? (int)((float)(totalMemory - availableMemory) / totalMemory * 100) : 0;
             }).ConfigureAwait(false);
         }
 
@@ -198,6 +203,10 @@ namespace GTweak.Modules.Configuration
                     ulong newTotalTicks = ConvertTimeToTicks(kernelTime) + ConvertTimeToTicks(userTime);
 
                     ulong totalTicksDiff = newTotalTicks - totalTicks;
+                    if (totalTicksDiff == 0)
+                    {
+                        return;
+                    }
 
                     Processor.Usage = Math.Min(100, Math.Max(0, (int)(100.0 * (totalTicksDiff - (newIdleTicks - idleTicks)) / totalTicksDiff)));
                     success = true;
@@ -225,6 +234,8 @@ namespace GTweak.Modules.Configuration
 
         internal async Task StartDeviceMonitoring()
         {
+            _isMonitoring = true;
+
             await Task.WhenAll(new List<(string eventClass, TimeSpan within, string condition, DeviceType type, string scope)>
             {
                 ("__InstanceOperationEvent", TimeSpan.FromSeconds(2), $"TargetInstance ISA {(HardwareProvider.isMsftAvailable ? "'MSFT_PhysicalDisk'" : "'Win32_DiskDrive'")}", DeviceType.Storage, HardwareProvider.isMsftAvailable ? @"root\microsoft\windows\storage" : null),
@@ -247,14 +258,49 @@ namespace GTweak.Modules.Configuration
                 {
                     WqlEventQuery query = new WqlEventQuery(eventClassName, within, condition);
                     ManagementEventWatcher managementEvent = new ManagementEventWatcher(new ManagementScope(scope ?? @"root\cimv2"), query);
+                    CancellationTokenSource pending = null;
+
                     void handler(object s, EventArrivedEventArgs e)
                     {
-                        Action<DeviceType> handlerEvent = HandleDevicesEvents;
-                        handlerEvent?.Invoke(type);
+                        if (!_isMonitoring)
+                        {
+                            return;
+                        }
+
+                        CancellationTokenSource cts = new CancellationTokenSource();
+                        CancellationTokenSource previous = Interlocked.Exchange(ref pending, cts);
+                        if (previous != null)
+                        {
+                            previous.Cancel();
+                            previous.Dispose();
+                        }
+
+                        Task.Delay(500, cts.Token).ContinueWith(t =>
+                        {
+                            if (t.IsCanceled || !_isMonitoring)
+                            {
+                                return;
+                            }
+
+                            if (!ReferenceEquals(Interlocked.CompareExchange(ref pending, null, cts), cts))
+                            {
+                                return;
+                            }
+
+                            cts.Dispose();
+
+                            try { HandleDevicesEvents?.Invoke(type); }
+                            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+                        }, TaskScheduler.Default);
                     }
+
                     managementEvent.EventArrived += handler;
                     managementEvent.Start();
-                    _watcherHandler.Add((managementEvent, handler));
+
+                    lock (_watcherLock)
+                    {
+                        _watcherHandler.Add((managementEvent, handler));
+                    }
                 }).ConfigureAwait(false);
             }
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
@@ -262,17 +308,26 @@ namespace GTweak.Modules.Configuration
 
         internal void StopDeviceMonitoring()
         {
-            foreach ((ManagementEventWatcher watcher, EventArrivedEventHandler handler) in _watcherHandler)
+            _isMonitoring = false;
+
+            List<(ManagementEventWatcher watcher, EventArrivedEventHandler handler)> snapshot;
+            lock (_watcherLock)
+            {
+                snapshot = new List<(ManagementEventWatcher, EventArrivedEventHandler)>(_watcherHandler);
+                _watcherHandler.Clear();
+            }
+
+            foreach ((ManagementEventWatcher watcher, EventArrivedEventHandler handler) in snapshot)
             {
                 try
                 {
                     watcher.EventArrived -= handler;
-                    watcher?.Stop();
-                    watcher?.Dispose();
+                    watcher.Stop();
+                    watcher.Dispose();
                 }
                 catch (Exception ex) { ErrorLogger.LogDebug(ex); }
             }
-            _watcherHandler?.Clear();
+
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
         }
     }

@@ -19,7 +19,7 @@ namespace GTweak
         internal static event EventHandler TweaksImported;
 
         private readonly HardwareProvider _hardwareProvider = new HardwareProvider();
-
+        private readonly BackgroundQueueManager _backgroundQueue = new BackgroundQueueManager();
         internal static void UpdateImport() => TweaksImported?.Invoke(default, EventArgs.Empty);
 
         public App()
@@ -73,8 +73,8 @@ namespace GTweak
 
         private async void OnHandleDevicesEvents(MonitoringProvider.DeviceType deviceType)
         {
-            BackgroundQueueManager backgroundQueue = new BackgroundQueueManager();
-            await backgroundQueue.QueueTask(delegate { _hardwareProvider.RefreshDevicesData(deviceType); });
+            try { await _backgroundQueue.QueueTask(() => _hardwareProvider.RefreshDevicesData(deviceType)); }
+            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
 
         private static Uri GetResourceUri(string folder, bool isTheme = false) => isTheme ? new Uri($"Styles/Themes/{folder}/Colors.xaml", UriKind.Relative) : new Uri($"Languages/{folder}/Localize.xaml", UriKind.Relative);
