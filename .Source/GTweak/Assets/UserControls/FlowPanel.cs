@@ -113,6 +113,8 @@ namespace GTweak.Assets.UserControls
         private double[] _itemHeights = new double[32];
         private double[] _naturalWidths = new double[32];
         private double[] _naturalHeights = new double[32];
+        private double[] _lastDesiredWidths = new double[32];
+        private double[] _lastDesiredHeights = new double[32];
         private int _naturalCacheCount;
         private double _naturalCacheMeasuredWidth = -1, _cachedMeasureWidth = -1;
 
@@ -136,6 +138,8 @@ namespace GTweak.Assets.UserControls
                 Array.Resize(ref _itemHeights, newSize);
                 Array.Resize(ref _naturalWidths, newSize);
                 Array.Resize(ref _naturalHeights, newSize);
+                Array.Resize(ref _lastDesiredWidths, newSize);
+                Array.Resize(ref _lastDesiredHeights, newSize);
             }
         }
 
@@ -151,6 +155,30 @@ namespace GTweak.Assets.UserControls
                 _itemWidths[i] = equalize ? fixedWidth : desired.Width;
                 _itemHeights[i] = desired.Height;
             }
+        }
+
+        private void RecordDesiredSizes(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Size d = _visibleCache[i].DesiredSize;
+                _lastDesiredWidths[i] = d.Width;
+                _lastDesiredHeights[i] = d.Height;
+            }
+        }
+
+        private bool DesiredSizesUnchanged(int count)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                Size d = _visibleCache[i].DesiredSize;
+                if (d.Width != _lastDesiredWidths[i] || d.Height != _lastDesiredHeights[i])
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private FlowItemGroup GetGroup()
@@ -277,6 +305,12 @@ namespace GTweak.Assets.UserControls
                     return new Size(0, 0);
                 }
 
+                EnsureItemCaches(count);
+                if (childrenUnchanged && !DesiredSizesUnchanged(count))
+                {
+                    childrenUnchanged = false;
+                }
+
                 double aw = availableSize.Width;
                 double ah = availableSize.Height;
                 bool isInfiniteWidth = double.IsInfinity(aw);
@@ -384,6 +418,7 @@ namespace GTweak.Assets.UserControls
                             double fastHeight = CalculateLayoutHeight(_cachedLayout);
                             double fastWidth = double.IsInfinity(aw) ? CalculateLayoutWidth(_cachedLayout) : finiteAw;
                             _cachedMeasureWidth = fastWidth;
+                            RecordDesiredSizes(count);
                             return new Size(fastWidth, fastHeight);
                         }
                     }
@@ -445,6 +480,7 @@ namespace GTweak.Assets.UserControls
                 double finalHeight = CalculateLayoutHeight(_cachedLayout);
                 double finalWidth = double.IsInfinity(aw) ? CalculateLayoutWidth(_cachedLayout) : finiteAw;
                 _cachedMeasureWidth = finalWidth;
+                RecordDesiredSizes(count);
                 return new Size(finalWidth, finalHeight);
             }
             catch (Exception ex)
