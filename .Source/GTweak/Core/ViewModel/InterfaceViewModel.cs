@@ -15,6 +15,7 @@ namespace GTweak.Core.ViewModel
         public Visibility TaskbarEndTaskAvailable => HardwareData.OS.IsWin11 && HardwareData.OS.Build.CompareTo(22621.2361m) >= 0 ? Visibility.Visible : Visibility.Collapsed;
         public Visibility TaskbarPositionAvailable => HardwareData.OS.IsWin10 || (HardwareData.OS.IsWin11 && HardwareData.OS.Build.CompareTo(26200.9550m) >= 0) ? Visibility.Visible : Visibility.Collapsed;
         public Visibility OneDriveAvailable => AppxPackageHandler.IsOneDriveInstalled ? Visibility.Visible : Visibility.Collapsed;
+        public Visibility NavigationItemsAvailable => HardwareData.OS.IsWin11 || AppxPackageHandler.IsOneDriveInstalled ? Visibility.Visible : Visibility.Collapsed;
 
         protected override IReadOnlyDictionary<string, object> Analyze(InterfaceTweaks tweaks) => tweaks.CheckAll();
 
