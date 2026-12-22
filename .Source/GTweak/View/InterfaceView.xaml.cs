@@ -46,11 +46,7 @@ namespace GTweak.View
 
             await Task.Delay(250);
 
-            ExplorerManager.Restart(async () =>
-            {
-                _intfTweaks.Apply(pickerName, positionValue);
-                await Task.Delay(200);
-            });
+            ExplorerManager.Restart(() => _intfTweaks.Apply(pickerName, positionValue));
         }
 
 

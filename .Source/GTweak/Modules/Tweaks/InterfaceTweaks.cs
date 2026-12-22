@@ -1069,7 +1069,7 @@ namespace GTweak.Modules.Tweaks
         {
             if (Enum.TryParse<Picker>(controlName, out var pickerKey) && _pickerMappings.TryGetValue(pickerKey, out var pickerAction))
             {
-                Task.Run(() => pickerAction.Apply(value));
+                pickerAction.Apply(value);
             }
         }
 
