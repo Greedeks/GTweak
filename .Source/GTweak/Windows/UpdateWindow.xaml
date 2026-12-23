@@ -7,7 +7,7 @@
         xmlns:local="clr-namespace:GTweak.Windows"
         mc:Ignorable="d" Icon="/GTweak.ico"
         Background="Transparent" WindowStyle="None" IsTabStop="False" SnapsToDevicePixels="True" UseLayoutRounding="True" KeyboardNavigation.TabNavigation="None"
-        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" WindowCornerPreference="Round"
         Title="{DynamicResource title_win_update}" Topmost="True"
         SizeToContent="Width" Height="58" MinHeight="58" MaxHeight="58" MinWidth="200" Loaded="Window_Loaded">
 

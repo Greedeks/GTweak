@@ -2,6 +2,7 @@ using System;
 using System.Text.RegularExpressions;
 using System.Windows;
 using System.Windows.Input;
+using GTweak.Modules.Extensions;
 using GTweak.Modules.Managers;
 using Wpf.Ui.Controls;
 
@@ -20,11 +21,12 @@ namespace GTweak.Windows
         public MessageWindow(MessageWindowType type = MessageWindowType.Warning)
         {
             InitializeComponent();
+            this.EnsureRendered();
             InitializeMessageContent(type);
 
             Loaded += delegate
             {
-                _timer = new TimerControlManager(TimeSpan.FromSeconds(4), TimerControlManager.TimerMode.CountDown, time =>
+                _timer = new TimerControlManager(TimeSpan.FromSeconds(5), TimerControlManager.TimerMode.CountDown, time =>
                 {
                     BtnAccept.Content = $"{new Regex("[(05)(04)(03)(02)]").Replace(BtnAccept.Content.ToString(), "")}({time:ss})";
                 }, () => Application.Current.Shutdown());

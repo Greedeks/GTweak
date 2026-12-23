@@ -26,7 +26,7 @@ namespace GTweak.Modules.Managers
                     Microsoft.Win32.TaskScheduler.TaskService taskService = _taskService.Value;
                     foreach (string taskName in tasklist)
                     {
-                        Microsoft.Win32.TaskScheduler.Task scheduledTask = taskService.GetTask(taskName);
+                        using Microsoft.Win32.TaskScheduler.Task scheduledTask = taskService.GetTask(taskName);
                         if (scheduledTask != null && scheduledTask.Enabled)
                         {
                             return true;
@@ -52,7 +52,7 @@ namespace GTweak.Modules.Managers
                 {
                     if (state)
                     {
-                        CommandExecutor.RunCommandAsTrustedInstaller("/c " + CommandExecutor.CleanCommand(string.Join(" & ", existingTasks.Select(task => GetAclCommand(task, true)))));
+                        CommandExecutor.InvokeRunCommandAsTrustedInstaller("/c " + CommandExecutor.CleanCommand(string.Join(" & ", existingTasks.Select(task => GetAclCommand(task, true))))).GetAwaiter().GetResult();
                     }
 
                     try

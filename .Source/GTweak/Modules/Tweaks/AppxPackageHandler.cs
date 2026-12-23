@@ -22,8 +22,8 @@ namespace GTweak.Modules.Tweaks
         internal static event Action DataChanged;
         internal static void OnPackagesChanged() => DataChanged?.Invoke();
 
-        internal static bool IsOneDriveInstalled => PathTargets.Executable.OneDriveInstances.Any(File.Exists) || (Directory.Exists(PathTargets.Folders.OneDrive) &&
-            Directory.EnumerateDirectories(PathTargets.Folders.OneDrive).Any(dir => File.Exists(Path.Combine(dir, "OneDrive.exe"))));
+        internal static bool IsOneDriveInstalled => InstalledPackagesCache.Any(pkg => pkg.StartsWith("Microsoft.OneDriveSync", StringComparison.OrdinalIgnoreCase)) || PathTargets.Executable.OneDriveInstances.Any(File.Exists) ||
+            (Directory.Exists(PathTargets.Folders.OneDrive) && Directory.EnumerateDirectories(PathTargets.Folders.OneDrive).Any(dir => File.Exists(Path.Combine(dir, "OneDrive.exe"))));
 
         internal static bool IsEdgeInstalled => Directory.Exists(PathTargets.Folders.Edge);
 
@@ -101,11 +101,8 @@ namespace GTweak.Modules.Tweaks
         {
             if (packageName == "OneDrive")
             {
-                await CommandExecutor.InvokeRunCommand($@"/c taskkill /f /im OneDrive.exe & taskkill /f /im FileCoAuth.exe").ConfigureAwait(false);
-                await Task.Run(() => CommandExecutor.RunCommandAsTrustedInstaller($@"/c ""{PathTargets.Executable.OneDriveSetup}"" /uninstall /allusers")).ConfigureAwait(false);
-                await Task.Delay(3000).ConfigureAwait(false);
-                PostRemoveOneDrive();
-                return;
+                await CommandExecutor.InvokeRunCommandAsTrustedInstaller("/c taskkill /f /im OneDrive.exe & taskkill /f /im FileCoAuth.exe").ConfigureAwait(false);
+                await CommandExecutor.InvokeRunCommandAsTrustedInstaller($@"/c ""{PathTargets.Executable.OneDriveSetup}"" /uninstall /allusers").ConfigureAwait(false);
             }
 
             try
@@ -139,28 +136,21 @@ namespace GTweak.Modules.Tweaks
                 await CommandExecutor.InvokeRunCommand(psCommands, true).ConfigureAwait(false);
 
                 CommandExecutor.RunCommandAsTrustedInstaller($@"/c for /d %i in ({string.Join(" ", packageNamesToRemove.Select(n => $@"""{Path.Combine(PathTargets.Folders.SystemDrive, "Program Files", "WindowsApps")}\*{n}*"""))}) do takeown /f ""%i"" /r /d y && icacls ""%i"" /inheritance:r /remove S-1-5-32-544 S-1-5-11 S-1-5-32-545 S-1-5-18 && icacls ""%i"" /grant ""{Environment.UserName}"":F && rd /s /q ""%i""");
-
-                string[] allUserStorePaths =
+                foreach (var (hive, path) in new[]
                 {
-                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Staged",
-                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Packages",
-                    @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\InboxApplications"
-                };
-
-                foreach (string storePath in allUserStorePaths)
+                    (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Staged"),
+                    (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Packages"),
+                    (Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\InboxApplications"),
+                    (Registry.CurrentUser,  @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Packages"),
+                    (Registry.CurrentUser,  @"Software\Classes\Local Settings\Software\Microsoft\Windows\CurrentVersion\AppModel\Repository\Families"),
+                })
                 {
-                    using RegistryKey baseKey = Registry.LocalMachine.OpenSubKey(storePath, true);
-                    if (baseKey == null)
-                    {
-                        continue;
-                    }
-
-                    foreach (string subKeyName in baseKey.GetSubKeyNames())
+                    string[] subKeys = RegistryHelper.GetSubKeyNames<List<string>>(hive, path).ToArray();
+                    foreach (string subKeyName in subKeys)
                     {
                         if (packageNamesToRemove.Any(name => subKeyName.StartsWith(name, StringComparison.OrdinalIgnoreCase)))
                         {
-                            try { baseKey.DeleteSubKeyTree(subKeyName, false); }
-                            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+                            RegistryHelper.DeleteFolderTree(hive, $@"{path}\{subKeyName}", hive == Registry.LocalMachine);
                         }
                     }
                 }
@@ -169,6 +159,7 @@ namespace GTweak.Modules.Tweaks
 
             switch (packageName)
             {
+                case "OneDrive": PostRemoveOneDrive(); break;
                 case "Widgets": PostRemoveWidgets(); break;
                 case "DevHome": PostRemoveDevHome(); break;
                 case "Outlook": PostRemoveOutlook(); break;
@@ -268,12 +259,29 @@ namespace GTweak.Modules.Tweaks
             RegistryHelper.DeleteFolderTree(Registry.ClassesRoot, @"CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}");
             RegistryHelper.DeleteFolderTree(Registry.ClassesRoot, @"Wow6432Node\CLSID\{018D5C66-4533-4307-9B53-224DE2ED1FE6}");
             RegistryHelper.DeleteFolderTree(Registry.CurrentUser, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe");
+            RegistryHelper.DeleteFolderTree(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe");
+            RegistryHelper.DeleteFolderTree(Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\OneDriveSetup.exe");
+            RegistryHelper.DeleteValue(Registry.CurrentUser, @"SOFTWARE\Microsoft\OneDrive", "Version");
+            RegistryHelper.DeleteValue(Registry.CurrentUser, @"SOFTWARE\Microsoft\OneDrive", "CurrentVersion");
+            RegistryHelper.DeleteValue(Registry.LocalMachine, @"SOFTWARE\Microsoft\OneDrive", "Version");
+            RegistryHelper.DeleteValue(Registry.LocalMachine, @"SOFTWARE\Microsoft\OneDrive", "CurrentVersion");
+            RegistryHelper.DeleteValue(Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\OneDrive", "Version");
+            RegistryHelper.DeleteValue(Registry.LocalMachine, @"SOFTWARE\WOW6432Node\Microsoft\OneDrive", "CurrentVersion");
 
             SetTaskState(false, oneDriveTask);
 
-            CommandExecutor.RunCommand($@"/c rd /s /q %userprofile%\AppData\Local\Microsoft\OneDrive & rd /s /q %userprofile%\AppData\Local\OneDrive & 
-            rd /s /q ""%allusersprofile%\Microsoft OneDrive"" & rd /s /q {PathTargets.Folders.SystemDrive}OneDriveTemp{(_isLocalAccount ? @" & rd /s /q %userprofile%\OneDrive" : "")}");
+            CommandExecutor.InvokeRunCommandAsTrustedInstaller("/c " + string.Join(" & ", new string[]
+            {
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Microsoft", "OneDrive"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "OneDrive"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "Microsoft OneDrive"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Microsoft OneDrive"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Microsoft OneDrive"),
+                Path.Combine(PathTargets.Folders.SystemDrive, "OneDriveTemp"),
+                _isLocalAccount ? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), "OneDrive") : null
+            }.Where(f => !string.IsNullOrEmpty(f)).Select(f => $"rd /s /q \"{f}\""))).GetAwaiter().GetResult();
         }
+
 
         private static void PostRemoveWidgets() => RegistryHelper.Write(Registry.LocalMachine, @"SOFTWARE\Policies\Microsoft\Dsh", "AllowNewsAndInterests", 0, RegistryValueKind.DWord);
 
@@ -405,7 +413,7 @@ namespace GTweak.Modules.Tweaks
 
             try
             {
-                using RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\InboxApplications");
+                using RegistryKey key = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\InboxApplications", true);
                 foreach (string subKey in key?.GetSubKeyNames() ?? Array.Empty<string>())
                 {
                     using RegistryKey subKeyEntry = key.OpenSubKey(subKey);
@@ -423,10 +431,7 @@ namespace GTweak.Modules.Tweaks
                         }
 
                         FileDirectoryHelper.ForceDeleteDirectory(path);
-
                         key.DeleteSubKey(subKey);
-
-                        return;
                     }
                 }
             }

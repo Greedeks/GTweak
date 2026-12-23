@@ -7,7 +7,7 @@
         xmlns:local="clr-namespace:GTweak.Windows"
         mc:Ignorable="d" Icon="/GTweak.ico"
         Background="Transparent" WindowStyle="None" IsTabStop="False" SnapsToDevicePixels="True" UseLayoutRounding="True" KeyboardNavigation.TabNavigation="None"
-        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round" SizeToContent="Height" ResizeMode="NoResize" WindowStartupLocation="CenterScreen"
         Title="GTweak" ShowInTaskbar="False" Topmost="True" MinHeight="140" MinWidth="350" MaxHeight="250" MaxWidth="400">
     <Grid Background="{StaticResource Brush_Background}">
         <Grid.RowDefinitions>

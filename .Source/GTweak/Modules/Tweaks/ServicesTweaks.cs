@@ -650,27 +650,24 @@ namespace GTweak.Modules.Tweaks
 
         private static void ChangeAccessUpdateFolders(bool state)
         {
-            Task.Run(delegate
+            try
             {
-                try
+                if (state)
                 {
-                    if (state)
-                    {
-                        SetTaskStateOwner(true, winUpdatesTasks);
-                    }
-                    else
-                    {
-                        CommandExecutor.RunCommandAsTrustedInstaller($"/c net stop wuauserv & net stop bits & net stop cryptSvc & net stop RuntimeBroker & taskkill /f " + string.Join(" ", (new string[] { "usocoreworker", "msedge", "pwahelper", "edgeupdate", "edgeupdatem", "microsoftedgeupdate", "msedgewebviewhost", "msedgeuserbroker", "runtimebroker", "widgets" }).Select(p => $"/im {p}.exe")));
-
-                        FileDirectoryHelper.ForceDeleteDirectory(PathTargets.Targets.WindowsUpdate.CleanupFolders);
-
-                        SetTaskStateOwner(false, winUpdatesTasks);
-
-                        CommandExecutor.RunCommandAsTrustedInstaller("/c net start bits & net start cryptSvc");
-                    }
+                    SetTaskStateOwner(true, winUpdatesTasks);
                 }
-                catch (Exception ex) { ErrorLogger.LogDebug(ex); }
-            });
+                else
+                {
+                    CommandExecutor.InvokeRunCommandAsTrustedInstaller($"/c net stop wuauserv & net stop bits & net stop cryptSvc & taskkill /f " + string.Join(" ", (new string[] { "usocoreworker", "msedge", "pwahelper", "edgeupdate", "edgeupdatem", "microsoftedgeupdate", "msedgewebviewhost", "msedgeuserbroker", "runtimebroker", "widgets" }).Select(p => $"/im {p}.exe"))).GetAwaiter().GetResult();
+
+                    FileDirectoryHelper.ForceDeleteDirectory(PathTargets.Targets.WindowsUpdate.CleanupFolders);
+
+                    SetTaskStateOwner(false, winUpdatesTasks);
+
+                    CommandExecutor.RunCommandAsTrustedInstaller("/c net start bits & net start cryptSvc");
+                }
+            }
+            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
     }
 }
