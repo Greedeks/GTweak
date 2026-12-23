@@ -91,7 +91,7 @@ namespace GTweak
                 {
                     Source = value switch
                     {
-                        "be" => GetResourceUri("ru"),
+                        _ when string.Equals(value, "be", StringComparison.OrdinalIgnoreCase) || value.StartsWith("be-", StringComparison.OrdinalIgnoreCase) => GetResourceUri("ru"),
                         _ when GlobalOptions.AvailableLangs.Any(locale => string.Equals(locale, value, StringComparison.OrdinalIgnoreCase)) => GetResourceUri(value),
                         _ when value.Contains('-') && GlobalOptions.AvailableLangs.Any(locale => string.Equals(locale, value.Split('-')[0], StringComparison.OrdinalIgnoreCase)) => GetResourceUri(value.Split('-')[0]),
                         _ => GetResourceUri("en")

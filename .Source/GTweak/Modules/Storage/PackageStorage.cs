@@ -23,7 +23,7 @@ namespace GTweak.Modules.Storage
     {
         internal static readonly Dictionary<string, PackagesInfo> PackagesDetails = new Dictionary<string, PackagesInfo>(StringComparer.OrdinalIgnoreCase)
         {
-            ["OneDrive"] = new PackagesInfo(),
+            ["OneDrive"] = new PackagesInfo(scripts: new[] { "Microsoft.OneDriveSync" }, shellType: ExplorerManager.ShellType.Restart),
             ["Alarms"] = new PackagesInfo(scripts: new[] { "Microsoft.WindowsAlarms" }),
             ["BingFinance"] = new PackagesInfo(scripts: new[] { "Microsoft.BingFinance" }),
             ["BingNews"] = new PackagesInfo(scripts: new[] { "Microsoft.BingNews" }),

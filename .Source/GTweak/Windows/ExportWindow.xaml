@@ -9,7 +9,7 @@
         xmlns:uc="clr-namespace:GTweak.Assets.UserControls"
         xmlns:local="clr-namespace:GTweak.Windows"
         mc:Ignorable="d" Icon="/GTweak.ico" Title="{DynamicResource title_export}" Background="Transparent" WindowStyle="None"
-        IsTabStop="False" SnapsToDevicePixels="True" UseLayoutRounding="True" KeyboardNavigation.TabNavigation="None" ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
+        IsTabStop="False" SnapsToDevicePixels="True" UseLayoutRounding="True" KeyboardNavigation.TabNavigation="None" ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
         WindowStartupLocation="CenterScreen" ResizeMode="CanResize" MinWidth="250">
     <ui:FluentWindow.Resources>
         <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>

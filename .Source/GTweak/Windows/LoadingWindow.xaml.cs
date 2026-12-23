@@ -4,6 +4,7 @@ using System.Threading;
 using GTweak.Animations;
 using GTweak.Modules.Common;
 using GTweak.Modules.Configuration;
+using GTweak.Modules.Extensions;
 using GTweak.Modules.Helpers;
 using GTweak.Modules.Maintenance;
 using GTweak.Modules.Managers;
@@ -20,16 +21,22 @@ namespace GTweak.Windows
         public LoadingWindow()
         {
             InitializeComponent();
+            this.EnsureRendered();
         }
 
         private void Window_ContentRendered(object sender, EventArgs e)
         {
-            using BackgroundWorker backgroundWorker = new BackgroundWorker();
-            backgroundWorker.WorkerReportsProgress = true;
+            Opacity = 1;
+            BackgroundWorker backgroundWorker = new BackgroundWorker
+            {
+                WorkerReportsProgress = true
+            };
+
             backgroundWorker.DoWork += BackgroundWorker_DoWork;
             backgroundWorker.ProgressChanged += BackgroundWorker_ProgressChanged;
             backgroundWorker.RunWorkerCompleted += delegate
             {
+                backgroundWorker.Dispose();
                 new MainWindow().Show();
                 Close();
             };

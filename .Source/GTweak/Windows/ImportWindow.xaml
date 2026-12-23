@@ -8,7 +8,7 @@
         xmlns:manager="clr-namespace:GTweak.Modules.Managers"     
         xmlns:local="clr-namespace:GTweak.Windows"
         mc:Ignorable="d" Icon="/GTweak.ico" Title="{DynamicResource title_import}" Background="Transparent" WindowStyle="None" IsTabStop="False" 
-        SnapsToDevicePixels="True" UseLayoutRounding="True" ShowInTaskbar="False" KeyboardNavigation.TabNavigation="None" ExtendsContentIntoTitleBar="True" 
+        SnapsToDevicePixels="True" UseLayoutRounding="True" ShowInTaskbar="False" KeyboardNavigation.TabNavigation="None" ExtendsContentIntoTitleBar="True" WindowCornerPreference="Round"
         WindowBackdropType="Mica" ResizeMode="NoResize" WindowStartupLocation="CenterScreen" 
         Topmost="True"  SizeToContent="Width" MinHeight="170" MaxHeight="170" MinWidth="360" MaxWidth="520" ContentRendered="Window_ContentRendered">
     <Grid Background="{StaticResource Brush_Background}">

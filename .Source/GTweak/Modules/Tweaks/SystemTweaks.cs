@@ -5,7 +5,6 @@ using System.IO;
 using System.Linq;
 using System.Management;
 using System.Runtime.InteropServices;
-using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using GTweak.Modules.Common;
@@ -261,7 +260,7 @@ namespace GTweak.Modules.Tweaks
                         }
                         else
                         {
-                            RegistryHelper.Write(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows Defender Security Center\Notifications", "DisableNotifications", "1", RegistryValueKind.String);
+                            RegistryHelper.Write(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows Defender Security Center\Notifications", "DisableNotifications", "1", RegistryValueKind.DWord);
                             RegistryHelper.Write(Registry.LocalMachine, @"SOFTWARE\Policies\Microsoft\Windows Defender Security Center\Notifications", "DisableNotifications", 1, RegistryValueKind.DWord);
                         }
                     }
@@ -298,19 +297,17 @@ namespace GTweak.Modules.Tweaks
                                     }
 
                                     using RegistryKey subKey = regKey.OpenSubKey(subKeyName);
-                                    if (subKey != null)
+                                    if (subKey?.GetValue("MatchingDeviceId") is string matchingId && matchingId.IndexOf("VEN_10EC", StringComparison.OrdinalIgnoreCase) >= 0)
                                     {
-                                        if (subKey.GetValue("MatchingDeviceId") is string matchingId && matchingId.IndexOf("VEN_10EC", StringComparison.OrdinalIgnoreCase) >= 0)
+                                        using RegistryKey powerSettingsKey = subKey.OpenSubKey("PowerSettings");
+                                        if (powerSettingsKey != null)
                                         {
-                                            using RegistryKey powerSettingsKey = subKey.OpenSubKey("PowerSettings");
-                                            if (powerSettingsKey != null)
+                                            if (powerSettingsKey.GetValue("ConservationIdleTime") is byte[] conservationIdleTime && powerSettingsKey.GetValue("IdlePowerState") is byte[] idlePowerState && powerSettingsKey.GetValue("PerformanceIdleTime") is byte[] performanceIdleTime && conservationIdleTime.Length != 0 && idlePowerState.Length != 0 && performanceIdleTime.Length != 0)
                                             {
-                                                if (!(powerSettingsKey.GetValue("ConservationIdleTime") is byte[] conservationIdleTime) || !(powerSettingsKey.GetValue("IdlePowerState") is byte[] idlePowerState) || !(powerSettingsKey.GetValue("PerformanceIdleTime") is byte[] performanceIdleTime))
+                                                if (conservationIdleTime[0] != 255 || idlePowerState[0] != 0 || performanceIdleTime[0] != 255)
                                                 {
-                                                    return false;
+                                                    return true;
                                                 }
-
-                                                return conservationIdleTime?[0].ToString() != "255" || idlePowerState?[0].ToString() != "0" || performanceIdleTime?[0].ToString() != "255";
                                             }
                                         }
                                     }
@@ -320,30 +317,36 @@ namespace GTweak.Modules.Tweaks
                         catch (Exception ex) { ErrorLogger.LogDebug(ex); }
                         return false;
                     },
-                    Apply: (state, _) =>
-                    {
-                        try
-                        {
-                            using RegistryKey regKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}");
-                            if (regKey != null)
-                            {
-                                foreach (string subKeyName in regKey.GetSubKeyNames())
-                                {
-                                    using RegistryKey subKey = regKey.OpenSubKey(subKeyName);
-                                    if (subKey != null)
-                                    {
-                                        if (subKey.GetValue("MatchingDeviceId") is string matchingId && matchingId.IndexOf("VEN_10EC", StringComparison.OrdinalIgnoreCase) >= 0)
-                                        {
-                                            RegistryHelper.Write(Registry.LocalMachine, $@"{@"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}"}\{subKeyName}\PowerSettings", "ConservationIdleTime", state ? new byte[] { 0x0a, 0x00, 0x00, 0x00 } : new byte[] { 0xFF, 0xFF, 0xFF, 0xFF }, RegistryValueKind.Binary);
-                                            RegistryHelper.Write(Registry.LocalMachine, $@"{@"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}"}\{subKeyName}\PowerSettings", "IdlePowerState", state ? new byte[] { 0x03, 0x00, 0x00, 0x00 } : Encoding.Unicode.GetBytes("\0\0"), RegistryValueKind.Binary);
-                                            RegistryHelper.Write(Registry.LocalMachine, $@"{@"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}"}\{subKeyName}\PowerSettings", "PerformanceIdleTime", state ? new byte[] { 0x0a, 0x00, 0x00, 0x00 } : new byte[] { 0xFF, 0xFF, 0xFF, 0xFF }, RegistryValueKind.Binary);
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                        catch (Exception ex) { ErrorLogger.LogDebug(ex); }
-                    }
+                   Apply: (state, _) =>
+                   {
+                       try
+                       {
+                           using RegistryKey regKey = Registry.LocalMachine.OpenSubKey(@"SYSTEM\CurrentControlSet\Control\Class\{4d36e96c-e325-11ce-bfc1-08002be10318}");
+                           if (regKey != null)
+                           {
+                               byte[] idleTime = state ? new byte[] { 0x0a, 0x00, 0x00, 0x00 } : new byte[] { 0xFF, 0xFF, 0xFF, 0xFF };
+                               byte[] powerState = state ? new byte[] { 0x03, 0x00, 0x00, 0x00 } : new byte[] { 0x00, 0x00, 0x00, 0x00 };
+
+                               foreach (string subKeyName in regKey.GetSubKeyNames())
+                               {
+                                   if (subKeyName == "Properties")
+                                   {
+                                       continue;
+                                   }
+
+                                   using RegistryKey subKey = regKey.OpenSubKey(subKeyName);
+                                   if (subKey?.GetValue("MatchingDeviceId") is string matchingId && matchingId.IndexOf("VEN_10EC", StringComparison.OrdinalIgnoreCase) >= 0)
+                                   {
+                                       foreach (var (name, value) in new[] { ("ConservationIdleTime", idleTime), ("IdlePowerState", powerState), ("PerformanceIdleTime", idleTime) })
+                                       {
+                                           RegistryHelper.Write(Registry.LocalMachine, $@"SYSTEM\CurrentControlSet\Control\Class\{{4d36e96c-e325-11ce-bfc1-08002be10318}}\{subKeyName}\PowerSettings", name, value, RegistryValueKind.Binary);
+                                       }
+                                   }
+                               }
+                           }
+                       }
+                       catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+                   }
                 ),
 
                 [Toggle.LockScreenTimeout] = (
@@ -591,8 +594,8 @@ namespace GTweak.Modules.Tweaks
                 [Toggle.HealthCheck] = (
                     Check: () =>
                     {
-                        return HardwareData.OS.IsWin10 && RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PCHC", "PreviousUninstall", "1", true) ||
-                        RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PCHealthCheck", "installed", "1", true);
+                        return HardwareData.OS.IsWin10 && (RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PCHC", "PreviousUninstall", "1", true) ||
+                        RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\PCHealthCheck", "installed", "1", true));
                     },
                     Apply: (state, _) =>
                     {
@@ -617,8 +620,8 @@ namespace GTweak.Modules.Tweaks
                 [Toggle.SystemDriveDefrag] = (
                     Check: () =>
                     {
-                        return !IsTaskEnabled(defragTask) || RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Dfrg\BootOptimizeFunction", "Enable", "N") ||
-                        RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\services\defragsvc", "Start", "2");
+                        return RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Dfrg\BootOptimizeFunction", "Enable", "N") &&
+                        RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\services\defragsvc", "Start", "2", true);
                     },
                     Apply: (state, _) =>
                     {
@@ -794,123 +797,110 @@ namespace GTweak.Modules.Tweaks
 
         private static void SetPowercfg(bool state)
         {
-            Task.Run(async () =>
+            Task.Run(() =>
             {
-                Process _powercfg = new Process()
-                {
-                    StartInfo = {
-                        FileName = PathTargets.Executable.PowerCfg,
-                        WindowStyle = ProcessWindowStyle.Hidden,
-                        UseShellExecute = true,
-                        Verb = "runas",
-                        CreateNoWindow = true
-                    },
-                };
+                const string unlockFrequency = @"-attributes SUB_PROCESSOR 75b0ae3f-bce0-45a7-8c89-c9611c25e100 -ATTRIB_HIDE";
 
-                string searchScheme = default, unlockFrequency = @"-attributes SUB_PROCESSOR 75b0ae3f-bce0-45a7-8c89-c9611c25e100 -ATTRIB_HIDE";
+                static void RunPowerCfg(string arguments)
+                {
+                    using Process powercfg = new Process
+                    {
+                        StartInfo =
+                        {
+                            FileName = PathTargets.Executable.PowerCfg,
+                            Arguments = arguments,
+                            WindowStyle = ProcessWindowStyle.Hidden,
+                            UseShellExecute = true,
+                            Verb = "runas",
+                            CreateNoWindow = true
+                        }
+                    };
+
+                    powercfg.Start();
+                    powercfg.WaitForExit(5000);
+                }
 
                 try
                 {
                     if (state)
                     {
-                        string activeScheme = @"Microsoft:PowerPlan\\{" + RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{searchScheme}", "ActivePowerScheme", string.Empty) + "}";
-                        string selectedScheme = string.Empty, backupScheme = string.Empty;
+                        string currentGuid = RegistryHelper.GetValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes", "ActivePowerScheme", string.Empty);
+                        string activeScheme = @"Microsoft:PowerPlan\\{" + currentGuid + "}";
+                        string selectedScheme = null, backupScheme = null;
 
-                        using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2\power", "SELECT InstanceID FROM Win32_PowerPlan WHERE InstanceID !='" + activeScheme + "'"))
+                        using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2\power", $"SELECT InstanceID FROM Win32_PowerPlan WHERE InstanceID != '{activeScheme}'"))
                         {
                             foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                             {
                                 using (managementObj)
                                 {
-                                    searchScheme = Regex.Match(Convert.ToString(managementObj["InstanceID"]), @"\{([^)]*)\}").Groups[1].Value;
+                                    string candidate = Regex.Match(Convert.ToString(managementObj["InstanceID"]), @"\{([^)]*)\}").Groups[1].Value;
 
-                                    if (!RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{searchScheme}", "Description", string.Empty).Contains("-10") &&
-                                        !RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{searchScheme}", "FriendlyName", string.Empty).Contains("-11"))
+                                    if (!RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{candidate}", "Description", string.Empty).Contains("-10") &&
+                                        !RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{candidate}", "FriendlyName", string.Empty).Contains("-11"))
                                     {
-                                        selectedScheme = searchScheme;
+                                        selectedScheme = candidate;
                                         break;
                                     }
 
-                                    backupScheme ??= searchScheme;
+                                    backupScheme ??= candidate;
                                 }
                             }
                         }
-
 
                         selectedScheme ??= backupScheme;
 
                         if (!string.IsNullOrEmpty(selectedScheme))
                         {
                             _currentPowerGuid = selectedScheme;
-
-                            using (_powercfg)
-                            {
-                                _powercfg.StartInfo.Arguments = $"/setactive {selectedScheme}";
-                                _powercfg.Start();
-                            }
+                            RunPowerCfg($"/setactive {selectedScheme}");
                         }
                     }
                     else
                     {
+                        string targetScheme = null;
+
                         using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"root\cimv2\power", "SELECT InstanceID FROM Win32_PowerPlan WHERE IsActive=false"))
                         {
                             foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
                             {
                                 using (managementObj)
                                 {
-                                    searchScheme = Regex.Match(Convert.ToString(managementObj["InstanceID"]), @"\{([^)]*)\}").Groups[1].Value;
+                                    string candidate = Regex.Match(Convert.ToString(managementObj["InstanceID"]), @"\{([^)]*)\}").Groups[1].Value;
 
-                                    if (RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{searchScheme}", "Description", string.Empty).Contains("-18") &&
-                                        RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{searchScheme}", "FriendlyName", string.Empty).Contains("-19"))
+                                    if (RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{candidate}", "Description", string.Empty).Contains("-18") &&
+                                        RegistryHelper.GetValue($@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes\{candidate}", "FriendlyName", string.Empty).Contains("-19"))
                                     {
-                                        _currentPowerGuid = searchScheme;
-
-                                        using (_powercfg)
-                                        {
-                                            _powercfg.StartInfo.Arguments = $"/setactive {searchScheme}";
-                                            _powercfg.Start();
-
-                                            _powercfg.StartInfo.Arguments = unlockFrequency;
-                                            _powercfg.Start();
-                                        }
-
+                                        targetScheme = candidate;
                                         break;
-                                    }
-                                    else
-                                    {
-                                        searchScheme = string.Empty;
                                     }
                                 }
                             }
                         }
 
-
-                        if (string.IsNullOrEmpty(searchScheme))
+                        if (!string.IsNullOrEmpty(targetScheme))
                         {
-                            string _guid = Guid.NewGuid().ToString("D");
+                            _currentPowerGuid = targetScheme;
+                            RunPowerCfg($"/setactive {targetScheme}");
+                            RunPowerCfg(unlockFrequency);
+                        }
+                        else
+                        {
+                            string newGuid = Guid.NewGuid().ToString("D");
 
-                            using (_powercfg)
+                            RunPowerCfg($"/duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 {newGuid}");
+                            RunPowerCfg($"/setactive {newGuid}");
+                            RunPowerCfg(unlockFrequency);
+
+                            foreach (string type in new[] { "monitor-timeout", "standby-timeout" })
                             {
-                                _powercfg.StartInfo.Arguments = $"/duplicatescheme e9a42b02-d5df-448d-aa00-03f14749eb61 {_guid}";
-                                _powercfg.Start();
-
-                                _powercfg.StartInfo.Arguments = $"/setactive {_guid}";
-                                _powercfg.Start();
-
-                                _powercfg.StartInfo.Arguments = unlockFrequency;
-                                _powercfg.Start();
-
-                                foreach (string type in new[] { "monitor-timeout", "standby-timeout" })
+                                foreach (string source in new[] { "ac", "dc" })
                                 {
-                                    foreach (string source in new[] { "ac", "dc" })
-                                    {
-                                        _powercfg.StartInfo.Arguments = $"/change {type}-{source} 0";
-                                        _powercfg.Start();
-                                    }
+                                    RunPowerCfg($"/change {type}-{source} 0");
                                 }
                             }
 
-                            _currentPowerGuid = _guid;
+                            _currentPowerGuid = newGuid;
                         }
                     }
                 }

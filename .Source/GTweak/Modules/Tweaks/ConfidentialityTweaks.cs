@@ -296,7 +296,10 @@ namespace GTweak.Modules.Tweaks
                                 }
                                 else
                                 {
-                                    File.Copy(PathTargets.Files.Hosts.Original, PathTargets.Files.Hosts.Backup, true);
+                                    if (File.Exists(PathTargets.Files.Hosts.Original) && !File.Exists(PathTargets.Files.Hosts.Backup))
+                                    {
+                                        File.Copy(PathTargets.Files.Hosts.Original, PathTargets.Files.Hosts.Backup, false);
+                                    }
 
                                     string existingText = File.Exists(PathTargets.Files.Hosts.Original) ? File.ReadAllText(PathTargets.Files.Hosts.Original) : string.Empty;
 

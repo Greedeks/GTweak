@@ -20,10 +20,12 @@ namespace GTweak.Modules.Helpers
         {
             try
             {
-                using RegistryKey key = registrykey.OpenSubKey(subkey, true);
-                if (key?.GetValue(value, null) == null)
+                using (RegistryKey readKey = registrykey.OpenSubKey(subkey, false))
                 {
-                    return;
+                    if (readKey?.GetValue(value, null) == null)
+                    {
+                        return;
+                    }
                 }
 
                 if (isTakingOwner)
@@ -31,7 +33,8 @@ namespace GTweak.Modules.Helpers
                     GrantAdministratorsAccess($"{GeneralRegistry(registrykey)}{subkey}", SE_OBJECT_TYPE.SE_REGISTRY_KEY);
                 }
 
-                key.DeleteValue(value);
+                using RegistryKey writeKey = registrykey.OpenSubKey(subkey, true);
+                writeKey?.DeleteValue(value, false);
             }
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
@@ -45,14 +48,15 @@ namespace GTweak.Modules.Helpers
                     GrantAdministratorsAccess($"{GeneralRegistry(registrykey)}{subkey}", SE_OBJECT_TYPE.SE_REGISTRY_KEY);
                 }
 
-                registrykey.CreateSubKey(subkey, true)?.SetValue(name, data, kind);
+                using RegistryKey key = registrykey.CreateSubKey(subkey, true);
+                key?.SetValue(name, data, kind);
             }
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
 
         internal static void CreateFolder(RegistryKey registrykey, string subkey)
         {
-            try { registrykey.CreateSubKey(subkey); }
+            try { using RegistryKey _ = registrykey.CreateSubKey(subkey); }
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
 

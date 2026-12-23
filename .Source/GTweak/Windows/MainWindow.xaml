@@ -9,7 +9,7 @@
         xmlns:local="clr-namespace:GTweak"
         mc:Ignorable="d" Icon="/GTweak.ico"
         Background="Transparent" WindowStyle="None" IsTabStop="False" KeyboardNavigation.TabNavigation="None" FocusVisualStyle="{x:Null}" SnapsToDevicePixels="True" UseLayoutRounding="True"
-        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" MinWidth="700" MinHeight="400"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round" MinWidth="700" MinHeight="400"
         Title="GTweak" d:Height="650" d:Width="1094" Loaded="Window_Loaded" Topmost="{Binding EnableTopMost}">
     <ui:FluentWindow.DataContext>
         <vm:MainWinViewModel/>

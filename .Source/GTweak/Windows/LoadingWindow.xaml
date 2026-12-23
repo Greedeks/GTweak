@@ -9,7 +9,7 @@
         mc:Ignorable="d" Icon="/GTweak.ico"
         Background="Transparent" WindowStyle="None" IsTabStop="False"
         SnapsToDevicePixels="True" UseLayoutRounding="True"
-        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize" KeyboardNavigation.TabNavigation="None"
         Title="GTweak" MinHeight="150" MinWidth="350" MaxHeight="150" MaxWidth="350" ContentRendered="Window_ContentRendered">
     <ui:FluentWindow.DataContext>
