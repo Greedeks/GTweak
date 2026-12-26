@@ -1,0 +1,193 @@
+name: Update Contributors
+
+on:
+  pull_request_target:
+    branches: [main]
+    types: [closed]
+  schedule:
+    - cron: '0 3 * * 1'
+  workflow_dispatch:
+
+jobs:
+  update:
+    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: ${{ github.repository }}
+      EXCLUDE_LOGIN: Greedeks
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Update README contributors
+        shell: python3 {0}
+        run: |
+          import glob
+          import json
+          import os
+          import re
+          import urllib.error
+          import urllib.parse
+          import urllib.request
+
+          repo = os.environ["REPO"]
+          token = os.environ["GH_TOKEN"]
+          exclude = os.environ["EXCLUDE_LOGIN"].lower()
+
+          headers = {
+              "Authorization": f"Bearer {token}",
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "github-actions-contributors",
+          }
+
+          def fetch_paged(base_url):
+              items = []
+              page = 1
+              while True:
+                  sep = "&" if "?" in base_url else "?"
+                  url = f"{base_url}{sep}per_page=100&page={page}"
+                  req = urllib.request.Request(url, headers=headers)
+                  with urllib.request.urlopen(req, timeout=30) as resp:
+                      batch = json.loads(resp.read().decode("utf-8"))
+                  if not batch:
+                      break
+                  items.extend(batch)
+                  if len(batch) < 100:
+                      break
+                  page += 1
+              return items
+
+          def fetch_user_by_login(login):
+              url = f"https://api.github.com/users/{urllib.parse.quote(login)}"
+              req = urllib.request.Request(url, headers=headers)
+              try:
+                  with urllib.request.urlopen(req, timeout=15) as resp:
+                      return json.loads(resp.read().decode("utf-8"))
+              except urllib.error.HTTPError:
+                  return None
+
+          by_login = {}
+
+          def add_user(login, user_id, user_type=""):
+              if not login or not user_id:
+                  return False
+              key = login.lower()
+              if key == exclude or user_type == "Bot" or key.endswith("[bot]"):
+                  return False
+              if key not in by_login:
+                  by_login[key] = {"login": login, "id": user_id}
+                  return True
+              return False
+
+          contributors = fetch_paged(f"https://api.github.com/repos/{repo}/contributors")
+          from_contrib = 0
+          for c in contributors:
+              if add_user(c.get("login", ""), c.get("id"), c.get("type", "")):
+                  from_contrib += 1
+
+          coauthor_re = re.compile(r"Co-authored-by:\s*([^<\r\n]+?)\s*<([^>\r\n]+)>", re.IGNORECASE)
+          noreply_re = re.compile(r"^(\d+)\+([^@]+)@users\.noreply\.github\.com$", re.IGNORECASE)
+          checked_coauthors = set()
+
+          commits = fetch_paged(f"https://api.github.com/repos/{repo}/commits")
+          from_commits = 0
+          from_coauthors = 0
+          for item in commits:
+              author = item.get("author")
+              if author:
+                  if add_user(author.get("login", ""), author.get("id"), author.get("type", "")):
+                      from_commits += 1
+
+              message = (item.get("commit") or {}).get("message") or ""
+              for name, email in coauthor_re.findall(message):
+                  name = name.strip()
+                  email = email.strip()
+                  m = noreply_re.match(email)
+                  if m:
+                      uid = int(m.group(1))
+                      login = m.group(2)
+                      if add_user(login, uid):
+                          from_coauthors += 1
+                      continue
+
+                  key = name.lower()
+                  if key in by_login or key in checked_coauthors or " " in name:
+                      continue
+                  checked_coauthors.add(key)
+                  u = fetch_user_by_login(name)
+                  if u and add_user(u.get("login", ""), u.get("id"), u.get("type", "")):
+                      from_coauthors += 1
+
+          pulls = fetch_paged(f"https://api.github.com/repos/{repo}/pulls?state=closed")
+          from_prs = 0
+          for pr in pulls:
+              if not pr.get("merged_at"):
+                  continue
+              user = pr.get("user") or {}
+              if add_user(user.get("login", ""), user.get("id"), user.get("type", "")):
+                  from_prs += 1
+
+          print(
+              f"Sources -> contributors: +{from_contrib}, commits: +{from_commits}, "
+              f"co-authors: +{from_coauthors}, merged PRs: +{from_prs}, total: {len(by_login)}"
+          )
+
+          filtered = list(by_login.values())
+
+          badges = []
+          for c in filtered:
+              login = c["login"]
+              user_id = c["id"]
+              raw_avatar = f"https://avatars.githubusercontent.com/u/{user_id}?s=64&v=4"
+              wsrv_url = (
+                  "https://wsrv.nl/?url="
+                  + urllib.parse.quote(raw_avatar, safe="")
+                  + "&w=64&h=64&mask=circle&fit=cover&maxage=1d"
+              )
+              badges.append(f"[![{login}]({wsrv_url})](https://github.com/{login})")
+
+          block = '<div align="left">\n\n' + " ".join(badges) + "\n\n</div>"
+
+          pattern = re.compile(
+              r"(<!-- CONTRIBUTORS:START -->\n).*?(\n<!-- CONTRIBUTORS:END -->)",
+              re.DOTALL,
+          )
+
+          updated = 0
+          for readme_path in sorted(glob.glob("README*.md")):
+              with open(readme_path, "r", encoding="utf-8") as f:
+                  content = f.read()
+
+              if not pattern.search(content):
+                  print(f"Skipping {readme_path} (no markers)")
+                  continue
+
+              new_content = pattern.sub(
+                  lambda m: m.group(1) + block + m.group(2),
+                  content,
+                  count=1,
+              )
+              if new_content != content:
+                  with open(readme_path, "w", encoding="utf-8") as f:
+                      f.write(new_content)
+                  updated += 1
+                  print(f"Updated {readme_path}")
+
+          print(f"Total updated: {updated}")
+
+      - name: Commit changes
+        run: |
+          if git diff --quiet README*.md; then
+            echo "No changes"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README*.md
+          git commit -m "upd. contributors list [skip ci]"
+          git push

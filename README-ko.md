@@ -112,16 +112,16 @@ Windows 지원: 10 이상 (빌드 18362.116)
 
 <br>
 
-## ✦ 현지화 및 번역
+## ✦ 기여자
 <p>
-  번역에 도움을 주신 훌륭한 분들께 <b>특별히 감사</b>드립니다.
+  <b>특별한 감사</b>를 전합니다 — 코드, 수정, 아이디어 또는 번역으로 도움을 주신 모든 분들께
 </p>
 
+<!-- CONTRIBUTORS:START -->
 <div align="left">
 
-[![VenusGirl](https://wsrv.nl/?url=github.com/VenusGirl.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/VenusGirl) [![Kasemcyber](https://wsrv.nl/?url=github.com/Kasemcyber.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/Kasemcyber)  [![Kopejkin](https://wsrv.nl/?url=github.com/Kopejkin.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/Kopejkin) [![Zephyris](https://wsrv.nl/?url=github.com/Zephyris-Pro.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/Zephyris-Pro) [![Marcos](https://wsrv.nl/?url=github.com/marcolinojunior.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/marcolinojunior) [![John](https://wsrv.nl/?url=github.com/JohnFowler58.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/JohnFowler58) [![Seba](https://wsrv.nl/?url=github.com/seba99317.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/seba99317) [![Tenshi](https://wsrv.nl/?url=github.com/tenshikohaku0227.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/tenshikohaku0227) [![Andrew Poženel](https://wsrv.nl/?url=github.com/anderlli0053.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/anderlli0053) [![Ahmet Güzel](https://wsrv.nl/?url=github.com/ahmetgzl.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/ahmetgzl)[![Yosef Chai](https://wsrv.nl/?url=github.com/yosef-chai.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/yosef-chai)[![Refrain69](https://wsrv.nl/?url=github.com/Refrain69.png?w=64&h=64&mask=circle&fit=cover&maxage=1d)](https://github.com/Refrain69)
-
 </div>
+<!-- CONTRIBUTORS:END -->
 
 </br>
 
