@@ -17,17 +17,24 @@ namespace GTweak.Modules.Maintenance
         private static extern int DisableSR([MarshalAs(UnmanagedType.LPWStr)] string Drive);
         [DllImport("srclient.dll")]
         private static extern int SRRemoveRestorePoint(int index);
+        private static readonly object CreationLock = new object();
         private readonly ManagementClass _restorePoint = new ManagementClass(new ManagementScope(@"\\localhost\root\default"), new ManagementPath("SystemRestore"), new ObjectGetOptions());
-        private ManagementBaseObject _inParams, _outParams;
+        private ManagementBaseObject _inParams;
 
         internal bool IsPointCreationAllowed => RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "RPSessionInterval", "0");
 
         internal void CreateRestorePoint()
         {
+            lock (CreationLock)
+            {
+                CreateRestorePointCore();
+            }
+        }
+
+        private void CreateRestorePointCore()
+        {
             try
             {
-                RegistryHelper.Write(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "SystemRestorePointCreationFrequency", 0, RegistryValueKind.DWord);
-
                 if (!IsPointCreationAllowed && !EnableRestorePoint("error_point_noty"))
                 {
                     return;
@@ -58,9 +65,14 @@ namespace GTweak.Modules.Maintenance
                 _inParams["Description"] = (string)Application.Current.Resources["textpoint_more"];
                 _inParams["EventType"] = 100;
                 _inParams["RestorePointType"] = 12;
-                _outParams = _restorePoint.InvokeMethod("CreateRestorePoint", _inParams, null);
+                using RegistryKey key = Registry.LocalMachine.CreateSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", true);
+                bool created = WithTemporaryInterval(key, () =>
+                {
+                    using ManagementBaseObject output = _restorePoint.InvokeMethod("CreateRestorePoint", _inParams, null);
+                    return output?["ReturnValue"] is uint code && code == 0;
+                });
 
-                if (_outParams != null && _outParams["ReturnValue"] is uint retCode && retCode == 0)
+                if (created)
                 {
                     NotificationManager.Info("success_point_noty").WithDelay(300).Perform();
                 }
@@ -68,10 +80,42 @@ namespace GTweak.Modules.Maintenance
                 {
                     NotificationManager.Warn("error_point_noty").WithDelay(300).Perform();
                 }
-
-                RegistryHelper.DeleteValue(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\SystemRestore", "SystemRestorePointCreationFrequency");
             }
             catch { NotificationManager.Warn("error_point_noty").Perform(); }
+            finally
+            {
+                _inParams?.Dispose();
+                _inParams = null;
+            }
+        }
+
+        private static bool WithTemporaryInterval(RegistryKey key, Func<bool> create)
+        {
+            const string name = "SystemRestorePointCreationFrequency";
+            bool exists = key.GetValueNames().Contains(name, StringComparer.OrdinalIgnoreCase);
+            object previous = key.GetValue(name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+            RegistryValueKind kind = exists ? key.GetValueKind(name) : RegistryValueKind.Unknown;
+            if (exists ? previous == null || kind == RegistryValueKind.Unknown : previous != null)
+            {
+                throw new InvalidDataException("Cannot preserve the restore point interval.");
+            }
+
+            key.SetValue(name, 0, RegistryValueKind.DWord);
+            try
+            {
+                return create();
+            }
+            finally
+            {
+                if (exists)
+                {
+                    key.SetValue(name, previous, kind);
+                }
+                else
+                {
+                    key.DeleteValue(name, false);
+                }
+            }
         }
 
         internal void StartRecovery()
