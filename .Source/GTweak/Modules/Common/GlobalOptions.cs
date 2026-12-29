@@ -1,10 +1,10 @@
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
-using GTweak.Modules.Configuration;
 using GTweak.Modules.Helpers;
 using GTweak.Modules.Managers;
 using GTweak.Windows;
@@ -15,7 +15,7 @@ namespace GTweak.Modules.Common
 {
     internal sealed class GlobalOptions
     {
-        internal static readonly string[] AvailableLangs = new ResourceDictionary { Source = new Uri("Languages/LanguageCatalog.xaml", UriKind.Relative) }.Keys.Cast<string>().Select(key => key.Replace("_", "-")).OrderBy(locale => locale, StringComparer.OrdinalIgnoreCase).ToArray();
+        internal static readonly string[] AvailableLangs = new ResourceDictionary { Source = new Uri("/GTweak;component/Languages/LanguageCatalog.xaml", UriKind.Relative) }.Keys.Cast<string>().Select(key => key.Replace("_", "-")).OrderBy(locale => locale, StringComparer.OrdinalIgnoreCase).ToArray();
         internal static readonly string[] AvailableThemes = { "Dark", "Light" };
 
         internal static (string Full, string Short) CurrentRelease => (Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty) is var raw ? (raw, raw.Split(' ').Last().Trim()) : (string.Empty, string.Empty);
@@ -29,10 +29,21 @@ namespace GTweak.Modules.Common
         internal static bool EnableIpBlur { get => AppOptions.Get(true); set => AppOptions.Set(value); }
         internal static bool EnableSound { get => AppOptions.Get(true); set => AppOptions.Set(value); }
         internal static int VolumeLevel { get => AppOptions.Get(50); set => AppOptions.Set(value); }
-        internal static string Language { get => AppOptions.Get(HardwareProvider.GetCurrentSystemLang().Code); set => AppOptions.Set(value); }
+        internal static string Language { get => ResolveLanguage(AppOptions.Get(CultureInfo.CurrentUICulture.Name)); set => AppOptions.Set(value); }
         internal static string Theme { get => AppOptions.Get(AvailableThemes[0]); set => AppOptions.Set(value); }
         internal static string AddonsPath { get => AppOptions.Get(PathTargets.Folders.Desktop); set => AppOptions.Set(value); }
         internal static string DownloadPath { get => AppOptions.Get(PathTargets.Folders.Desktop); set => AppOptions.Set(value); }
+
+        internal static string ResolveLanguage(string language)
+        {
+            string tag = (language ?? CultureInfo.CurrentUICulture.Name).Replace('_', '-');
+            string Find(string code) => AvailableLangs.FirstOrDefault(locale => string.Equals(locale, code, StringComparison.OrdinalIgnoreCase));
+
+            // Match regional translations before trying the neutral language.
+            string neutral = tag.Split('-')[0];
+            if (string.Equals(neutral, "be", StringComparison.OrdinalIgnoreCase)) { return "ru"; }
+            return Find(tag) ?? Find(neutral) ?? "en";
+        }
 
         internal static void ConfigureApp()
         {

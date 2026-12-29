@@ -200,7 +200,7 @@ namespace GTweak.Core.ViewModel
                 Languages.Add(new MainWindowModel.LanguageItem { Code = code, Display = dictionary[$"{code.Replace("-", "_")}"] as string ?? code });
             }
 
-            SelectedLanguage = GlobalOptions.AvailableLangs.Contains(GlobalOptions.Language) ? GlobalOptions.Language : GlobalOptions.AvailableLangs.FirstOrDefault();
+            SelectedLanguage = GlobalOptions.Language;
         }
     }
 }
