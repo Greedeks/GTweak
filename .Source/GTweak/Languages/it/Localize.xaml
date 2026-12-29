@@ -578,6 +578,7 @@
     <v:String x:Key="label_directory_adds">Cartella</v:String>
     <v:String x:Key="label_count_adds">Quantità</v:String>
     <v:String x:Key="text_info_adds">Seleziona una directory o assicurati che non sia vuota</v:String>
+    <v:String x:Key="directory_unavailable_adds">La cartella selezionata non è disponibile. Scegli un’altra cartella o ripristina l’accesso.</v:String>
     <v:String x:Key="scripts_info_adds">Dopodiché, potrai eseguire script (.ps1, .cmd, .bat, .reg) su questa pagina</v:String>
     <!--#endregion-->
 

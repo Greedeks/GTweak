@@ -578,6 +578,7 @@
     <v:String x:Key="label_directory_adds">Folder</v:String>
     <v:String x:Key="label_count_adds">Ilość</v:String>
     <v:String x:Key="text_info_adds">Wybierz katalog lub upewnij się, że nie jest pusty</v:String>
+    <v:String x:Key="directory_unavailable_adds">Wybrany folder jest niedostępny. Wybierz inny folder lub przywróć dostęp do niego.</v:String>
     <v:String x:Key="scripts_info_adds">Następnie będziesz mógł uruchamiać skrypty (.ps1, .cmd, .bat, .reg) na tej stronie</v:String>
     <!--#endregion-->
 

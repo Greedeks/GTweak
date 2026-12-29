@@ -578,6 +578,7 @@
     <v:String x:Key="label_directory_adds">Könyvtár</v:String>
     <v:String x:Key="label_count_adds">Szám</v:String>
     <v:String x:Key="text_info_adds">Válasszon ki egy könyvtárat, vagy győződjön meg róla, hogy nem üres</v:String>
+    <v:String x:Key="directory_unavailable_adds">A kiválasztott mappa nem érhető el. Válasszon másik mappát, vagy állítsa helyre a hozzáférést.</v:String>
     <v:String x:Key="scripts_info_adds">Ezután képes lesz futtatni szkripteket (.ps1, .cmd, .bat, .reg) ezen az oldalon</v:String>
     <!--#endregion-->
 

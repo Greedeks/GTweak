@@ -578,6 +578,7 @@
     <v:String x:Key="label_directory_adds">Dossier</v:String>
     <v:String x:Key="label_count_adds">Quantité</v:String>
     <v:String x:Key="text_info_adds">Sélectionnez un répertoire ou assurez-vous qu'il n'est pas vide</v:String>
+    <v:String x:Key="directory_unavailable_adds">Le dossier sélectionné est inaccessible. Choisissez un autre dossier ou rétablissez l’accès.</v:String>
     <v:String x:Key="scripts_info_adds">Après cela, vous pourrez exécuter des scripts (.ps1, .cmd, .bat, .reg) sur cette page</v:String>
     <!--#endregion-->
 

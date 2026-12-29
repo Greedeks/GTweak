@@ -578,6 +578,7 @@
     <v:String x:Key="label_directory_adds">폴더</v:String>
     <v:String x:Key="label_count_adds">수량</v:String>
     <v:String x:Key="text_info_adds">디렉터리를 선택하거나 비어 있지 않은지 확인하세요</v:String>
+    <v:String x:Key="directory_unavailable_adds">선택한 폴더에 접근할 수 없습니다. 다른 폴더를 선택하거나 접근 권한을 복원하세요.</v:String>
     <v:String x:Key="scripts_info_adds">그 후, 이 페이지에서 스크립트 (.ps1, .cmd, .bat, .reg)를 실행할 수 있습니다</v:String>
     <!--#endregion-->
 

@@ -578,6 +578,7 @@
     <v:String x:Key="label_directory_adds">תיקייה</v:String>
     <v:String x:Key="label_count_adds">כמות</v:String>
     <v:String x:Key="text_info_adds">בחר תיקייה או ודא שאינה ריקה</v:String>
+    <v:String x:Key="directory_unavailable_adds">התיקייה שנבחרה אינה זמינה. יש לבחור תיקייה אחרת או לשחזר את הגישה אליה.</v:String>
     <v:String x:Key="scripts_info_adds">לאחר מכן, תוכל להריץ סקריפטים (.ps1, .cmd, .bat, .reg) בדף זה</v:String>
     <!--#endregion-->
 
