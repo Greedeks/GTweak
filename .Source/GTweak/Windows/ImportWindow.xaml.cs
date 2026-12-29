@@ -29,6 +29,7 @@ namespace GTweak.Windows
             set => SetValue(CurrentSectionProperty, value);
         }
 
+        private readonly JObject _config;
         private readonly ConfidentialityTweaks _confTweaks = new ConfidentialityTweaks();
         private readonly InterfaceTweaks _intfTweaks = new InterfaceTweaks();
         private readonly ServicesTweaks _svcTweaks = new ServicesTweaks();
@@ -46,8 +47,9 @@ namespace GTweak.Windows
         private Brush BrushInactive => (Brush)FindResource("Brush_Separator");
 
 
-        public ImportWindow(in string importedFile)
+        internal ImportWindow(string importedFile, JObject config)
         {
+            _config = config;
             InitializeComponent();
             ImportedFile.Text = importedFile;
         }
@@ -64,7 +66,15 @@ namespace GTweak.Windows
         {
             Progress<byte> progress = new Progress<byte>(ReportProgress);
             try { await ApplyTweaksWithProgress(_cancellationTokenSource.Token, progress); }
-            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+            catch (OperationCanceledException) when (_cancellationTokenSource.IsCancellationRequested) { }
+            catch (Exception ex)
+            {
+                ErrorLogger.LogDebug(ex);
+                if (_cancellationTokenSource.IsCancellationRequested) return;
+                System.Windows.MessageBox.Show(this, ex.Message, (string)FindResource("title_import"),
+                    System.Windows.MessageBoxButton.OK, MessageBoxImage.Error);
+                Close();
+            }
         }
 
         private void TitleBar_MouseDown(object sender, MouseButtonEventArgs e)
@@ -77,6 +87,7 @@ namespace GTweak.Windows
 
         private async void ReportProgress(byte valueProgress)
         {
+            if (_cancellationTokenSource.IsCancellationRequested) return;
             AnimateProgressBar(valueProgress);
             NumberAnimation.SetValue(PercentLabel, valueProgress);
 
@@ -91,16 +102,8 @@ namespace GTweak.Windows
 
         private async Task ApplyTweaksWithProgress(CancellationToken token, IProgress<byte> progress)
         {
-            JObject configRoot = JsonConfigManager.Load(string.IsNullOrWhiteSpace(PathTargets.Files.Config) ? PathTargets.Files.BackupConfig : PathTargets.Files.Config);
-
-            if (configRoot == null)
-            {
-                progress.Report(100);
-                return;
-            }
-
             bool shouldRemoveWebView = false;
-            if (configRoot[JsonConfigManager.Section.Packages.ToString()] is JObject packages && packages["EdgeWebView"] is JValue jvalue && jvalue.Type == JTokenType.Boolean)
+            if (_config[JsonConfigManager.Section.Packages.ToString()] is JObject packages && packages["EdgeWebView"] is JValue jvalue && jvalue.Type == JTokenType.Boolean)
             {
                 shouldRemoveWebView = (bool)jvalue;
             }
@@ -110,7 +113,7 @@ namespace GTweak.Windows
 
             foreach (JsonConfigManager.Section section in (JsonConfigManager.Section[])Enum.GetValues(typeof(JsonConfigManager.Section)))
             {
-                if (configRoot[section.ToString()] is JObject sectionObj && sectionObj.HasValues)
+                if (_config[section.ToString()] is JObject sectionObj && sectionObj.HasValues)
                 {
                     foreach (JProperty prop in sectionObj.Properties())
                     {
@@ -137,12 +140,6 @@ namespace GTweak.Windows
             }
 
             int totalTweaks = tweaksToApply.Count;
-            if (totalTweaks == 0)
-            {
-                progress.Report(100);
-                return;
-            }
-
             int appliedTweaks = 0;
 
             void ReportStep()
@@ -263,10 +260,9 @@ namespace GTweak.Windows
                         await Task.Delay(200, token);
                     }
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (!(ex is OperationCanceledException))
                 {
-                    ErrorLogger.LogDebug(ex);
-                    ReportStep();
+                    throw new InvalidOperationException($"{section}.{tweak}: {ex.Message}", ex);
                 }
             }
 
@@ -275,6 +271,7 @@ namespace GTweak.Windows
                 await Task.Run(() => new AppxPackageHandler().GetInstalledPackages());
             }
 
+            token.ThrowIfCancellationRequested();
             progress.Report(100);
         }
 

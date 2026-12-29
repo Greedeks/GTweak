@@ -456,8 +456,6 @@ namespace GTweak.Modules.Common
 
         internal static class Files
         {
-            internal static string Config = string.Empty;
-
             internal static readonly string BackupConfig = Path.Combine(Folders.Workspace, "BackupConfig.json");
 
             internal static string GenuineTicket = Path.Combine(Folders.SystemDrive, "ProgramData", "Microsoft", "Windows", "ClipSVC", "GenuineTicket", "GenuineTicket.xml");

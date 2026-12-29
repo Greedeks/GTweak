@@ -64,23 +64,30 @@ namespace GTweak.Modules.Common
                 RestoreDirectory = true,
             };
 
-            if (vistaOpenFileDialog.ShowDialog() == false)
+            if (vistaOpenFileDialog.ShowDialog() != true)
             {
                 return;
             }
 
-            PathTargets.Files.Config = vistaOpenFileDialog.FileName;
+            var config = JsonConfigManager.Load(vistaOpenFileDialog.FileName);
 
-            switch (JsonConfigManager.Validate(PathTargets.Files.Config))
+            switch (JsonConfigManager.Validate(config, out string invalidSetting))
             {
                 case JsonConfigManager.ConfigStatus.Valid:
-                    new ImportWindow(Path.GetFileName(PathTargets.Files.Config)).ShowDialog();
+                    new ImportWindow(Path.GetFileName(vistaOpenFileDialog.FileName), config).ShowDialog();
                     break;
                 case JsonConfigManager.ConfigStatus.Empty:
                     NotificationManager.Info("empty_import_noty").Perform();
                     break;
                 case JsonConfigManager.ConfigStatus.Invalid:
-                    NotificationManager.Warn("warn_import_noty").Perform();
+                    string message = (string)Application.Current.FindResource("warn_import_noty");
+                    if (invalidSetting != null)
+                    {
+                        string label = invalidSetting.Length > 120 ? invalidSetting.Substring(0, 120) + "…" : invalidSetting;
+                        message += Environment.NewLine + label;
+                    }
+                    MessageBox.Show(message, (string)Application.Current.FindResource("title_import"),
+                        MessageBoxButton.OK, MessageBoxImage.Warning);
                     break;
             }
         }
