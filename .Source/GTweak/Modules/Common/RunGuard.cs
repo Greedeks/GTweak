@@ -6,7 +6,6 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using GTweak.Modules.Configuration;
-using GTweak.Modules.Helpers;
 using GTweak.Windows;
 
 namespace GTweak.Modules.Common
@@ -93,7 +92,5 @@ namespace GTweak.Modules.Common
 
             new MessageWindow(MessageWindow.MessageWindowType.NotAdmin).ShowDialog();
         }
-
-        internal static void CheckingDefenderExclusions() => CommandExecutor.RunCommandAsTrustedInstaller($@"$ErrorActionPreference = 'Stop'; $target = '{GlobalOptions.CurrentLocation}'; try {{ $mp = Get-MpPreference; if ($mp.ExclusionProcess -notcontains $target) {{ Add-MpPreference -ExclusionProcess $target }}; if ($mp.ExclusionPath -notcontains $target) {{ Add-MpPreference -ExclusionPath $target }} }} catch {{}}", true);
     }
 }
