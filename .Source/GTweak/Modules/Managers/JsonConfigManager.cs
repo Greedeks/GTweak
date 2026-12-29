@@ -38,10 +38,35 @@ namespace GTweak.Modules.Managers
 
         internal static void Save(JObject root, string targetPath)
         {
-            if (root != null && !string.IsNullOrWhiteSpace(targetPath))
+            if (root == null) throw new ArgumentNullException(nameof(root));
+            if (string.IsNullOrWhiteSpace(targetPath)) throw new ArgumentNullException(nameof(targetPath));
+
+            // Stage the complete export on the same volume before replacing a previous preset.
+            string destination = Path.GetFullPath(targetPath);
+            string temporary = Path.Combine(Path.GetDirectoryName(destination), Path.GetRandomFileName());
+            var stream = new FileStream(temporary, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            try
             {
-                try { File.WriteAllText(targetPath, root.ToString()); }
+                using (stream)
+                using (var writer = new StreamWriter(stream))
+                {
+                    writer.Write(root.ToString());
+                }
+
+                if (File.Exists(destination))
+                {
+                    File.Replace(temporary, destination, null);
+                }
+                else
+                {
+                    File.Move(temporary, destination);
+                }
+            }
+            catch
+            {
+                try { File.Delete(temporary); }
                 catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+                throw;
             }
         }
 

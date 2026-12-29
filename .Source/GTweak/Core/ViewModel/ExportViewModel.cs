@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.IO;
 using System.Reflection;
+using System.Security;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Media;
@@ -151,7 +153,18 @@ namespace GTweak.Core.ViewModel
 
             if (vistaSaveFileDialog.ShowDialog() == true)
             {
-                JsonConfigManager.Save(_сonfig, vistaSaveFileDialog.FileName);
+                try
+                {
+                    JsonConfigManager.Save(_сonfig, vistaSaveFileDialog.FileName);
+                }
+                catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException ||
+                                           ex is ArgumentException || ex is NotSupportedException || ex is SecurityException)
+                {
+                    MessageBox.Show(window, ex.Message, (string)Application.Current.FindResource("title_export"),
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
                 NotificationManager.Info("export_success_noty").Perform();
                 window?.Close();
             }
