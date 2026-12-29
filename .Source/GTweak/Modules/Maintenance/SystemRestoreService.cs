@@ -33,21 +33,6 @@ namespace GTweak.Modules.Maintenance
                     return;
                 }
 
-                using (ManagementObjectSearcher searcher = new ManagementObjectSearcher(@"\\localhost\root\default", "SELECT Description, SequenceNumber FROM SystemRestore", new EnumerationOptions { ReturnImmediately = true }))
-                {
-                    foreach (ManagementObject managementObj in searcher.Get().Cast<ManagementObject>())
-                    {
-                        using (managementObj)
-                        {
-                            string description = managementObj["Description"] as string;
-                            if (!string.IsNullOrEmpty(description) && description.IndexOf("GTweak", StringComparison.OrdinalIgnoreCase) >= 0)
-                            {
-                                SRRemoveRestorePoint(Convert.ToInt32(managementObj["SequenceNumber"]));
-                            }
-                        }
-                    }
-                }
-
                 _inParams = _restorePoint.GetMethodParameters("CreateRestorePoint");
                 if (_inParams == null)
                 {
