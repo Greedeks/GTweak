@@ -1,8 +1,10 @@
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using GTweak.Assets.UserControls;
 using GTweak.Core.Interfaces;
+using GTweak.Core.Model;
 using GTweak.Modules.Common;
 using GTweak.Modules.Extensions;
 using GTweak.Modules.Managers;
@@ -22,13 +24,16 @@ namespace GTweak.View
         private void Tweak_MouseEnter(object sender, MouseEventArgs e) => DescBlock.ContentSource = sender;
         private void Tweak_MouseLeave(object sender, MouseEventArgs e) => DescBlock.ContentSource = null;
 
-        private void Slider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
+        private void Slider_SourceUpdated(object sender, DataTransferEventArgs e)
         {
-            Slider slider = (Slider)sender;
-
-            JsonConfigManager.Write(JsonConfigManager.Section.System, slider.Name, (uint)slider.Value);
-
-            _sysTweaks.Apply(slider.Name, (uint)(slider.Value));
+            // SourceUpdated can run before Slider.Value exposes the new value.
+            if (sender is Slider slider && e.TargetObject == slider && e.Property == Slider.ValueProperty &&
+                slider.GetBindingExpression(Slider.ValueProperty)?.ResolvedSource is SystemModel setting)
+            {
+                uint value = (uint)setting.Value;
+                JsonConfigManager.Write(JsonConfigManager.Section.System, setting.Name, value);
+                _sysTweaks.Apply(setting.Name, value);
+            }
         }
 
         private void TglButton_ChangedState(object sender, RoutedEventArgs e)
