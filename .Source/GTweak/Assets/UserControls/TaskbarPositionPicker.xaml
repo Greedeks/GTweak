@@ -4,9 +4,9 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              mc:Ignorable="d" Height="32"
-             x:Name="Root" SnapsToDevicePixels="True" UseLayoutRounding="True" BorderBrush="{StaticResource Brush_Separator}">
+             x:Name="Root" SnapsToDevicePixels="True" UseLayoutRounding="True" BorderBrush="{DynamicResource Brush_Separator}">
     <Grid Height="32">
-        <Rectangle RadiusX="6" RadiusY="6" Stroke="{Binding BorderBrush, ElementName=Root}" StrokeThickness="1" Fill="{StaticResource Brush_Background_ComboBox}" IsHitTestVisible="False"/>
+        <Rectangle RadiusX="6" RadiusY="6" Stroke="{Binding BorderBrush, ElementName=Root}" StrokeThickness="1" Fill="{DynamicResource Brush_Background_ComboBox}" IsHitTestVisible="False"/>
         <Grid>
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto"/>
@@ -21,7 +21,7 @@
                     <TextBlock Text="{DynamicResource TaskbarPos_Bottom_intf}" FontSize="14px" FontFamily="{StaticResource Jura}"/>
                 </Grid>
 
-                <TextBlock x:Name="PositionLabel" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="14px" FontFamily="{StaticResource Jura}" Foreground="{StaticResource Brush_Highlighted}">
+                <TextBlock x:Name="PositionLabel" VerticalAlignment="Center" HorizontalAlignment="Left" FontSize="14px" FontFamily="{StaticResource Jura}" Foreground="{DynamicResource Brush_Highlighted}">
                     <TextBlock.Style>
                         <Style TargetType="TextBlock">
                             <Setter Property="Text" Value="{DynamicResource TaskbarPos_Bottom_intf}"/>
@@ -51,12 +51,12 @@
                 <Path Data="M 0,32 L 40,32 L 20,16 Z" Tag="3" Fill="Transparent" Cursor="Hand" ToolTip="{DynamicResource TaskbarPos_Bottom_intf}" MouseLeftButtonDown="Sector_MouseLeftButtonDown"/>
 
                 <Grid IsHitTestVisible="False">
-                    <Rectangle Fill="{StaticResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="2.5" Height="10" HorizontalAlignment="Left" Margin="3,0,0,0"/>
-                    <Rectangle Fill="{StaticResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="12" Height="2.5" VerticalAlignment="Top" Margin="0,3,0,0"/>
-                    <Rectangle Fill="{StaticResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="2.5" Height="10" HorizontalAlignment="Right" Margin="0,0,3,0"/>
-                    <Rectangle Fill="{StaticResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="12" Height="2.5" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
+                    <Rectangle Fill="{DynamicResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="2.5" Height="10" HorizontalAlignment="Left" Margin="3,0,0,0"/>
+                    <Rectangle Fill="{DynamicResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="12" Height="2.5" VerticalAlignment="Top" Margin="0,3,0,0"/>
+                    <Rectangle Fill="{DynamicResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="2.5" Height="10" HorizontalAlignment="Right" Margin="0,0,3,0"/>
+                    <Rectangle Fill="{DynamicResource Brush_Separator}" RadiusX="1.25" RadiusY="1.25" Width="12" Height="2.5" VerticalAlignment="Bottom" Margin="0,0,0,3"/>
 
-                    <Rectangle x:Name="PositionIndicator" Fill="{StaticResource Brush_Accent}" RadiusX="1.25" RadiusY="1.25" RenderTransformOrigin="0.5, 0.5">
+                    <Rectangle x:Name="PositionIndicator" Fill="{DynamicResource Brush_Accent}" RadiusX="1.25" RadiusY="1.25" RenderTransformOrigin="0.5, 0.5">
                         <Rectangle.RenderTransform>
                             <ScaleTransform/>
                         </Rectangle.RenderTransform>
@@ -102,9 +102,9 @@
                     </Rectangle>
 
                     <Grid Width="24" Height="16">
-                        <Rectangle RadiusX="3" RadiusY="3" Stroke="{StaticResource Brush_Separator}" StrokeThickness="1.5"/>
+                        <Rectangle RadiusX="3" RadiusY="3" Stroke="{DynamicResource Brush_Separator}" StrokeThickness="1.5"/>
 
-                        <Rectangle x:Name="TaskbarIndicator" Fill="{StaticResource Brush_Accent}" RenderTransformOrigin="0.5, 0.5" RadiusX="1.5" RadiusY="1.5">
+                        <Rectangle x:Name="TaskbarIndicator" Fill="{DynamicResource Brush_Accent}" RenderTransformOrigin="0.5, 0.5" RadiusX="1.5" RadiusY="1.5">
                             <Rectangle.RenderTransform>
                                 <ScaleTransform/>
                             </Rectangle.RenderTransform>

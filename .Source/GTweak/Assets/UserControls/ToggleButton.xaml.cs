@@ -74,29 +74,22 @@ namespace GTweak.Assets.UserControls
         private const double _leftPositionX = -12.0, _rightPositionX = 12.0;
         private bool _isUserAction = false;
 
-        private readonly SolidColorBrush brushOffColor = new SolidColorBrush(), brushOnColor = new SolidColorBrush(), borderOffColor = new SolidColorBrush(), borderOnColor = new SolidColorBrush();
-
-        private Color _dotColorOn = (Color)Application.Current.Resources["Color_ToggleDot_On"], _dotColorOff = (Color)Application.Current.Resources["Color_ToggleDot_Off"];
-
         public ToggleButton()
         {
             InitializeComponent();
-
-            brushOnColor.Color = (Color)Application.Current.Resources["Color_ToggleBG_On"];
-            brushOnColor.Freeze();
-
-            brushOffColor.Color = Colors.Transparent;
-            brushOffColor.Freeze();
-
-            borderOnColor.Color = (Color)Application.Current.Resources["Color_ToggleBG_On"];
-            borderOnColor.Freeze();
-            borderOffColor.Color = (Color)Application.Current.Resources["Color_ToggleBorder_Off"];
-            borderOffColor.Freeze();
-
             IsEnabledChanged += ToggleButton_IsEnabledChanged;
-
+            Loaded += OnLoaded;
+            Unloaded += (sender, args) => App.ThemeChanged -= OnThemeChanged;
             UpdateToggleState(State, true);
         }
+
+        private void OnLoaded(object sender, RoutedEventArgs e)
+        {
+            App.ThemeChanged += OnThemeChanged;
+            UpdateToggleState(State, true);
+        }
+
+        private void OnThemeChanged(object sender, EventArgs e) => UpdateToggleState(State, true);
 
         private static void OnStateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
         {
@@ -154,13 +147,16 @@ namespace GTweak.Assets.UserControls
 
         private void UpdateToggleState(bool State, bool skipAnimation = false)
         {
+            Brush on = (Brush)FindResource("Brush_Toggle_On");
+            Brush border = (Brush)FindResource("Brush_ToggleBorder_Off");
+            Color dot = (Color)FindResource(State ? "Color_ToggleDot_On" : "Color_ToggleDot_Off");
             if (State)
             {
-                AnimateToggle(_rightPositionX, brushOffColor, brushOnColor, borderOffColor, borderOnColor, _dotColorOn, skipAnimation, "TextToggle");
+                AnimateToggle(_rightPositionX, Brushes.Transparent, on, border, on, dot, skipAnimation, "TextToggle");
             }
             else
             {
-                AnimateToggle(_leftPositionX, brushOnColor, brushOffColor, borderOnColor, borderOffColor, _dotColorOff, skipAnimation, "TextInactivity");
+                AnimateToggle(_leftPositionX, on, Brushes.Transparent, on, border, dot, skipAnimation, "TextInactivity");
             }
         }
 

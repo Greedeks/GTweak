@@ -31,7 +31,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <DockPanel Grid.Column="0" HorizontalAlignment="Left" LastChildFill="True" VerticalAlignment="Center" Margin="14,0,0,0">
-                <ui:SymbolIcon Symbol="ArrowExportUp24" FontSize="16" Foreground="{StaticResource Brush_Accent}" VerticalAlignment="Center"/>
+                <ui:SymbolIcon Symbol="ArrowExportUp24" FontSize="16" Foreground="{DynamicResource Brush_Accent}" VerticalAlignment="Center"/>
                 <TextBlock Text="{DynamicResource title_export}" Style="{StaticResource TextDefault}" FontSize="14" Margin="8,0,0,0" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
             </DockPanel>
             <StackPanel x:Name="TitleButtonsPanel" Grid.Column="1" Margin="0,0,0,2" Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Right">
@@ -60,7 +60,7 @@
                         <ItemsControl ItemsSource="{Binding Confidentiality.Items}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{StaticResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
+                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{DynamicResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -70,7 +70,7 @@
                         <ItemsControl ItemsSource="{Binding Interface.Items}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{StaticResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
+                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{DynamicResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -90,7 +90,7 @@
                         <ItemsControl ItemsSource="{Binding Services.Items}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{StaticResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
+                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{DynamicResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -100,7 +100,7 @@
                         <ItemsControl ItemsSource="{Binding System.Items}">
                             <ItemsControl.ItemTemplate>
                                 <DataTemplate>
-                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{StaticResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
+                                    <uc:ExportItem Label="{Binding Label}" Value="{Binding Value}" RemoveCommand="{Binding RemoveCommand}" BorderBrush="{DynamicResource Brush_Border_Description}" BorderThickness="0,0,0,1"/>
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
@@ -127,9 +127,9 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <ui:SymbolIcon Grid.Row="0" Symbol="HourglassHalf24" Foreground="{StaticResource Brush_TextBlock_Inactivity}" FontSize="55" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    <ui:SymbolIcon Grid.Row="0" Symbol="HourglassHalf24" Foreground="{DynamicResource Brush_TextBlock_Inactivity}" FontSize="55" HorizontalAlignment="Center" VerticalAlignment="Center" />
 
-                    <TextBlock x:Name="TextLoadingTitle" Grid.Row="1" Margin="20,15,20,0" FontFamily="{StaticResource Jura}"  FontSize="14pt" Foreground="{StaticResource Brush_Inactive}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Stretch">
+                    <TextBlock x:Name="TextLoadingTitle" Grid.Row="1" Margin="20,15,20,0" FontFamily="{StaticResource Jura}"  FontSize="14pt" Foreground="{DynamicResource Brush_Inactive}" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Stretch">
                         <Run Text="{DynamicResource title_loading_export}"/><Run x:Name="Dot1" Text="." Foreground="{x:Static Brushes.Transparent}"/><Run x:Name="Dot2" Text="." Foreground="{x:Static Brushes.Transparent}"/><Run x:Name="Dot3" Text="." Foreground="{x:Static Brushes.Transparent}"/>
                         <TextBlock.Triggers>
                             <EventTrigger RoutedEvent="FrameworkElement.Loaded">
@@ -137,15 +137,15 @@
                                     <Storyboard Timeline.DesiredFrameRate="60" RepeatBehavior="Forever" Duration="0:0:1">
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Dot1" Storyboard.TargetProperty="Foreground">
                                             <DiscreteObjectKeyFrame KeyTime="0:0:0.0" Value="{x:Static Brushes.Transparent}" />
-                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{StaticResource Brush_TextBlock_Inactivity}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.2" Value="{DynamicResource Brush_TextBlock_Inactivity}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Dot2" Storyboard.TargetProperty="Foreground">
                                             <DiscreteObjectKeyFrame KeyTime="0:0:0.0" Value="{x:Static Brushes.Transparent}" />
-                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.4" Value="{StaticResource Brush_TextBlock_Inactivity}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.4" Value="{DynamicResource Brush_TextBlock_Inactivity}" />
                                         </ObjectAnimationUsingKeyFrames>
                                         <ObjectAnimationUsingKeyFrames Storyboard.TargetName="Dot3" Storyboard.TargetProperty="Foreground">
                                             <DiscreteObjectKeyFrame KeyTime="0:0:0.0" Value="{x:Static Brushes.Transparent}" />
-                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.6" Value="{StaticResource Brush_TextBlock_Inactivity}" />
+                                            <DiscreteObjectKeyFrame KeyTime="0:0:0.6" Value="{DynamicResource Brush_TextBlock_Inactivity}" />
                                         </ObjectAnimationUsingKeyFrames>
                                     </Storyboard>
                                 </BeginStoryboard>
@@ -177,7 +177,7 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <ui:SymbolIcon Opacity="0" Symbol="DocumentDismiss24" Foreground="{StaticResource Brush_TextBlock_Inactivity}" FontSize="55" Margin="5,0,5,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Row="0">
+                    <ui:SymbolIcon Opacity="0" Symbol="DocumentDismiss24" Foreground="{DynamicResource Brush_TextBlock_Inactivity}" FontSize="55" Margin="5,0,5,0" HorizontalAlignment="Center" VerticalAlignment="Center" Grid.Row="0">
                         <ui:SymbolIcon.RenderTransform>
                             <ScaleTransform ScaleX="0.5" ScaleY="0.5"/>
                         </ui:SymbolIcon.RenderTransform>
@@ -206,12 +206,12 @@
                         </ui:SymbolIcon.Triggers>
                     </ui:SymbolIcon>
 
-                    <TextBlock Width="Auto" Height="Auto" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource Jura}" FontSize="17pt" Foreground="{StaticResource Brush_TextBlock_Inactivity}" Grid.Row="1" Margin="5,15,5,0" Opacity="0" RenderTransformOrigin="0.5,0.5">
+                    <TextBlock Width="Auto" Height="Auto" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" FontFamily="{StaticResource Jura}" FontSize="17pt" Foreground="{DynamicResource Brush_TextBlock_Inactivity}" Grid.Row="1" Margin="5,15,5,0" Opacity="0" RenderTransformOrigin="0.5,0.5">
                         <TextBlock.RenderTransform>
                             <TranslateTransform Y="20"/>
                         </TextBlock.RenderTransform>
                         <Run Text="{DynamicResource title_empty_export}"/><LineBreak/>
-                        <Run FontSize="14pt" Foreground="{StaticResource Brush_Inactive}" Text="{DynamicResource desc_empty_export}"/>
+                        <Run FontSize="14pt" Foreground="{DynamicResource Brush_Inactive}" Text="{DynamicResource desc_empty_export}"/>
                         <TextBlock.Triggers>
                             <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                                 <BeginStoryboard>
@@ -235,7 +235,7 @@
             </Grid>
         </Grid>
 
-        <Border Grid.Row="2" Background="{StaticResource Brush_Background_NavPanel}" BorderBrush="{StaticResource Brush_Border_Description}" BorderThickness="0,1,0,0" Padding="16,10">
+        <Border Grid.Row="2" Background="{DynamicResource Brush_Background_NavPanel}" BorderBrush="{DynamicResource Brush_Border_Description}" BorderThickness="0,1,0,0" Padding="16,10">
             <Border.Style>
                 <Style TargetType="Border">
                     <Setter Property="Visibility" Value="Visible"/>
@@ -256,10 +256,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_TextBlock_Inactivity}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0">
+                <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_TextBlock_Inactivity}" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,10,0">
                     <Run Text="{DynamicResource label_total_export}"/>
                     <Run Text=" "/>
-                    <Run Text="{Binding TotalCount, Mode=OneWay}" Foreground="{StaticResource Brush_Accent}" FontFamily="{StaticResource Jura}"/>
+                    <Run Text="{Binding TotalCount, Mode=OneWay}" Foreground="{DynamicResource Brush_Accent}" FontFamily="{StaticResource Jura}"/>
                 </TextBlock>
 
                 <Button Grid.Column="1" Style="{StaticResource ButtonContent}" HorizontalAlignment="Right" VerticalAlignment="Center" Command="{Binding SaveCommand}" CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}">

@@ -9,18 +9,18 @@
              d:Height="auto" d:Width="auto" IsTabStop="False" Focusable="False" KeyboardNavigation.TabNavigation="None"
              x:Name="Root" SnapsToDevicePixels="True" UseLayoutRounding="True">
     <Grid HorizontalAlignment="Left">
-        <Border CornerRadius="8" Opacity="0.5" Background="{StaticResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top" Width="{Binding ActualWidth, ElementName=CardBody}" Height="{Binding ActualHeight, ElementName=CardBody}">
+        <Border CornerRadius="8" Opacity="0.5" Background="{DynamicResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Center" VerticalAlignment="Top" Width="{Binding ActualWidth, ElementName=CardBody}" Height="{Binding ActualHeight, ElementName=CardBody}">
             <Border.RenderTransform>
                 <TranslateTransform X="3" Y="6" />
             </Border.RenderTransform>
         </Border>
-        <Border x:Name="CardBody" Background="{StaticResource Brush_Background_Card}" BorderThickness="1" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Top" SnapsToDevicePixels="True">
+        <Border x:Name="CardBody" Background="{DynamicResource Brush_Background_Card}" BorderThickness="1" CornerRadius="8" HorizontalAlignment="Left" VerticalAlignment="Top" SnapsToDevicePixels="True">
             <Border.Style>
                 <Style TargetType="Border">
-                    <Setter Property="BorderBrush" Value="{StaticResource Brush_Separator}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Brush_Separator}" />
                     <Style.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="BorderBrush" Value="{StaticResource Brush_Inactive}" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush_Inactive}" />
                         </Trigger>
                     </Style.Triggers>
                 </Style>
@@ -35,7 +35,7 @@
                     </Grid.ColumnDefinitions>
 
                     <Image Grid.Column="0" x:Name="CardIcon" Height="35" Width="35" Source="{Binding AppIcon,ElementName=Root}" Stretch="Uniform"/>
-                    <TextBlock Grid.Column="1" x:Name="CardTitle" Margin="10,0,0,0" Text="{Binding AppName,ElementName=Root}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                    <TextBlock Grid.Column="1" x:Name="CardTitle" Margin="10,0,0,0" Text="{Binding AppName,ElementName=Root}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                 </Grid>
 
                 <Grid VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,0,15,0">
@@ -62,9 +62,9 @@
                         </Border.Background>
                     </Border>
 
-                    <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" Text="{Binding AuthorName,ElementName=Root}" VerticalAlignment="Center" Margin="5,0,0,0" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" Text="{Binding AuthorName,ElementName=Root}" VerticalAlignment="Center" Margin="5,0,0,0" TextTrimming="CharacterEllipsis"/>
 
-                    <TextBlock Grid.Column="2" Text=" • " Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" VerticalAlignment="Center" Margin="5,0,5,0"/>
+                    <TextBlock Grid.Column="2" Text=" • " Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" VerticalAlignment="Center" Margin="5,0,5,0"/>
 
                     <Border Grid.Column="3" Background="Transparent" Cursor="Hand" VerticalAlignment="Center" SnapsToDevicePixels="True" BorderThickness="0,0,0,1" MouseLeftButtonDown="OpenSource_MouseLeftButtonDown">
                         <Border.Style>
@@ -72,7 +72,7 @@
                                 <Setter Property="BorderBrush" Value="Transparent" />
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="BorderBrush" Value="{StaticResource Brush_Accent}" />
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Brush_Accent}" />
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
@@ -83,8 +83,8 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
-                            <TextBlock Grid.Column="0" Text="{DynamicResource source_ts}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Accent}" VerticalAlignment="Center" Cursor="Hand"/>
-                            <ui:SymbolIcon Grid.Column="1" Symbol="Share20" FontSize="16" Foreground="{StaticResource Brush_Accent}" VerticalAlignment="Center" Margin="5,0,0,0" Cursor="Hand"/>
+                            <TextBlock Grid.Column="0" Text="{DynamicResource source_ts}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Accent}" VerticalAlignment="Center" Cursor="Hand"/>
+                            <ui:SymbolIcon Grid.Column="1" Symbol="Share20" FontSize="16" Foreground="{DynamicResource Brush_Accent}" VerticalAlignment="Center" Margin="5,0,0,0" Cursor="Hand"/>
                         </Grid>
                     </Border>
                 </Grid>
@@ -111,7 +111,7 @@
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource ButtonContent_Inverted}">
                                 <Setter Property="Visibility" Value="Collapsed"/>
-                                <Setter Property="Background" Value="{StaticResource Brush_Accent}"/>
+                                <Setter Property="Background" Value="{DynamicResource Brush_Accent}"/>
                                 <Style.Triggers>
                                     <DataTrigger Binding="{Binding IsDownloadCompleted,ElementName=Root}" Value="True">
                                         <Setter Property="Visibility" Value="Visible"/>
@@ -191,12 +191,12 @@
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
 
-                                <Ellipse Grid.Column="0" Width="6" Height="6" Fill="{StaticResource Brush_Accent}" VerticalAlignment="Center" Margin="0,0,6,0">
+                                <Ellipse Grid.Column="0" Width="6" Height="6" Fill="{DynamicResource Brush_Accent}" VerticalAlignment="Center" Margin="0,0,6,0">
                                     <Ellipse.CacheMode>
                                         <BitmapCache RenderAtScale="2" />
                                     </Ellipse.CacheMode>
                                     <Ellipse.Effect>
-                                        <DropShadowEffect BlurRadius="15" ShadowDepth="0" Opacity="1" Color="{StaticResource Color_Shadow}" />
+                                        <DropShadowEffect BlurRadius="15" ShadowDepth="0" Opacity="1" Color="{DynamicResource Color_Shadow}" />
                                     </Ellipse.Effect>
                                     <Ellipse.Triggers>
                                         <EventTrigger RoutedEvent="FrameworkElement.Loaded">
@@ -214,14 +214,14 @@
                                 </Ellipse>
 
                                 <Grid Grid.Column="1" Width="55" VerticalAlignment="Center">
-                                    <Border CornerRadius="10" Opacity="0.4" Background="{StaticResource Brush_ShadowOverlay}" IsHitTestVisible="False">
+                                    <Border CornerRadius="10" Opacity="0.4" Background="{DynamicResource Brush_ShadowOverlay}" IsHitTestVisible="False">
                                         <Border.RenderTransform>
                                             <TranslateTransform X="3" Y="6" />
                                         </Border.RenderTransform>
                                     </Border>
 
-                                    <Border Background="{StaticResource Brush_Accent}"  CornerRadius="10" Padding="10,3">
-                                        <TextBlock Text="{Binding Progress, StringFormat='{}{0:0}%', ElementName=Root}" Style="{StaticResource TextDefault}" FontFamily="{StaticResource Play}" Foreground="{StaticResource Brush_Highlighted_Inverted}" FontSize="12px" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    <Border Background="{DynamicResource Brush_Accent}"  CornerRadius="10" Padding="10,3">
+                                        <TextBlock Text="{Binding Progress, StringFormat='{}{0:0}%', ElementName=Root}" Style="{StaticResource TextDefault}" FontFamily="{StaticResource Play}" Foreground="{DynamicResource Brush_Highlighted_Inverted}" FontSize="12px" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                     </Border>
                                 </Grid>
                             </Grid>

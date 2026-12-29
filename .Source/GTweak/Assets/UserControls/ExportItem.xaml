@@ -12,7 +12,7 @@
                 <Setter Property="Background" Value="Transparent"/>
                 <Style.Triggers>
                     <DataTrigger Binding="{Binding IsMouseOver, ElementName=Root}" Value="True">
-                        <Setter Property="Background" Value="{StaticResource Brush_Background_Card}"/>
+                        <Setter Property="Background" Value="{DynamicResource Brush_Background_Card}"/>
                     </DataTrigger>
                     <MultiDataTrigger>
                         <MultiDataTrigger.Conditions>

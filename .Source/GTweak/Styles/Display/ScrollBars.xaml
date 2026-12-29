@@ -26,7 +26,7 @@
 
     <Style x:Key="{x:Type ScrollBar}" TargetType="{x:Type ScrollBar}">
         <Setter Property="Stylus.IsFlicksEnabled" Value="False"/>
-        <Setter Property="Foreground" Value="{StaticResource Brush_ScrollBar_Normal}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush_ScrollBar_Normal}"/>
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Focusable" Value="False"/>
@@ -53,10 +53,10 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger SourceName="Thumb" Property="IsMouseOver" Value="true">
-                            <Setter Value="{StaticResource Brush_ScrollBar_Hover}" TargetName="Thumb" Property="Background"/>
+                            <Setter Value="{DynamicResource Brush_ScrollBar_Hover}" TargetName="Thumb" Property="Background"/>
                         </Trigger>
                         <Trigger SourceName="Thumb" Property="IsDragging" Value="true">
-                            <Setter Value="{StaticResource Brush_ScrollBar_Hover}" TargetName="Thumb" Property="Background"/>
+                            <Setter Value="{DynamicResource Brush_ScrollBar_Hover}" TargetName="Thumb" Property="Background"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="false">
                             <Setter TargetName="Thumb" Property="Visibility" Value="Collapsed"/>

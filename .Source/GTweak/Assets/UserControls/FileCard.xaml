@@ -8,15 +8,15 @@
              d:Height="Auto" d:Width="Auto" IsTabStop="False" Focusable="False" KeyboardNavigation.TabNavigation="None" SnapsToDevicePixels="True"
              x:Name="Root" UseLayoutRounding="True" Cursor="Hand" MaxWidth="200" >
     <Grid Cursor="Hand">
-        <ProgressBar x:Name="ProgressBar" Height="4" Margin="8,0,8,0" Width="Auto" VerticalAlignment="Top" Visibility="Collapsed" Value="0" Maximum="100" Foreground="{StaticResource Brush_Accent}" />
+        <ProgressBar x:Name="ProgressBar" Height="4" Margin="8,0,8,0" Width="Auto" VerticalAlignment="Top" Visibility="Collapsed" Value="0" Maximum="100" Foreground="{DynamicResource Brush_Accent}" />
 
-        <Border CornerRadius="8" Opacity="0.45" Background="{StaticResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Panel.ZIndex="0">
+        <Border CornerRadius="8" Opacity="0.45" Background="{DynamicResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Panel.ZIndex="0">
             <Border.RenderTransform>
                 <TranslateTransform X="3" Y="6" />
             </Border.RenderTransform>
         </Border>
 
-        <Border x:Name="CardBody" Background="{StaticResource Brush_Background_Card}" CornerRadius="8" Padding="15" HorizontalAlignment="Stretch" VerticalAlignment="Top" SnapsToDevicePixels="True" Panel.ZIndex="1" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave"  MouseLeftButtonDown="Card_MouseClick">
+        <Border x:Name="CardBody" Background="{DynamicResource Brush_Background_Card}" CornerRadius="8" Padding="15" HorizontalAlignment="Stretch" VerticalAlignment="Top" SnapsToDevicePixels="True" Panel.ZIndex="1" MouseEnter="Card_MouseEnter" MouseLeave="Card_MouseLeave"  MouseLeftButtonDown="Card_MouseClick">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="*"/>
@@ -27,7 +27,7 @@
                     <Image Source="{Binding IconSource,ElementName=Root,TargetNullValue={StaticResource Img_Bat}}" Stretch="Uniform"/>
                 </Viewbox>
 
-                <TextBlock Grid.Row="1" Margin="0,15,0,0" FontSize="13px" FontFamily="{StaticResource Jura}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding FileName,ElementName=Root}"
+                <TextBlock Grid.Row="1" Margin="0,15,0,0" FontSize="13px" FontFamily="{StaticResource Jura}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding FileName,ElementName=Root}"
                            TextWrapping="Wrap" TextAlignment="Center" VerticalAlignment="Top" HorizontalAlignment="Center" MaxWidth="150" MaxHeight="200" TextTrimming="CharacterEllipsis"/>
             </Grid>
         </Border>

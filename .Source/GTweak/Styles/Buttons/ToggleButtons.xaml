@@ -59,7 +59,7 @@
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid>
                         <Border x:Name="BackgroundBorder" Background="Transparent" CornerRadius="4"/>
-                        <Border x:Name="Icon" Width="16" Height="16" Background="{StaticResource Brush_Inactive}" RenderTransformOrigin="0.5,0.5">
+                        <Border x:Name="Icon" Width="16" Height="16" Background="{DynamicResource Brush_Inactive}" RenderTransformOrigin="0.5,0.5">
                             <Border.RenderTransform>
                                 <RotateTransform x:Name="RotateTransformSettings" Angle="0"/>
                             </Border.RenderTransform>
@@ -74,10 +74,10 @@
                             </Setter>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Accent}"/>
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Accent}"/>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{StaticResource Brush_TitleBtnBG_Pressed}"/>
+                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{DynamicResource Brush_TitleBtnBG_Pressed}"/>
                         </Trigger>
                         <EventTrigger RoutedEvent="ToggleButton.Click">
                             <BeginStoryboard>
@@ -113,7 +113,7 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_Sun}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Inactive}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Inactive}" />
                             <Setter TargetName="Icon" Property="Width" Value="19"/>
                             <Setter TargetName="Icon" Property="Height" Value="19"/>
                         </Trigger>
@@ -123,7 +123,7 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_Moon}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Inactive}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Inactive}" />
                             <Setter TargetName="Icon" Property="Width" Value="17"/>
                             <Setter TargetName="Icon" Property="Height" Value="17"/>
                         </Trigger>
@@ -137,7 +137,7 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_Sun}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Accent}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Accent}" />
                             <Setter TargetName="Icon" Property="Width" Value="19"/>
                             <Setter TargetName="Icon" Property="Height" Value="19"/>
                         </MultiTrigger>
@@ -151,12 +151,12 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_Moon}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Accent}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Accent}" />
                             <Setter TargetName="Icon" Property="Width" Value="17"/>
                             <Setter TargetName="Icon" Property="Height" Value="17"/>
                         </MultiTrigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{StaticResource Brush_TitleBtnBG_Pressed}"/>
+                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{DynamicResource Brush_TitleBtnBG_Pressed}"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>
@@ -168,7 +168,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
-                    <Border x:Name="Icon" SnapsToDevicePixels="True" Background="{StaticResource Brush_Highlighted}"/>
+                    <Border x:Name="Icon" SnapsToDevicePixels="True" Background="{DynamicResource Brush_Highlighted}"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="False">
                             <Setter TargetName="Icon" Property="OpacityMask">
@@ -176,7 +176,7 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_VolumeMute}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Highlighted}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Highlighted}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Icon" Property="OpacityMask">
@@ -184,14 +184,14 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_Volume}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Highlighted}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Highlighted}" />
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsChecked" Value="False"/>
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Accent}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Accent}" />
                             <Setter TargetName="Icon" Property="OpacityMask">
                                 <Setter.Value>
                                     <ImageBrush ImageSource="{StaticResource Icon_VolumeMute}" />
@@ -203,7 +203,7 @@
                                 <Condition Property="IsChecked" Value="True"/>
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Accent}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Accent}" />
                             <Setter TargetName="Icon" Property="OpacityMask">
                                 <Setter.Value>
                                     <ImageBrush ImageSource="{StaticResource Icon_Volume}" />
@@ -220,7 +220,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
-                    <Border x:Name="Icon" SnapsToDevicePixels="True" Background="{StaticResource Brush_Inactive}"/>
+                    <Border x:Name="Icon" SnapsToDevicePixels="True" Background="{DynamicResource Brush_Inactive}"/>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsChecked" Value="False">
                             <Setter TargetName="Icon" Property="OpacityMask">
@@ -228,7 +228,7 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_NoVision}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Inactive}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Inactive}" />
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Icon" Property="OpacityMask">
@@ -236,14 +236,14 @@
                                     <ImageBrush ImageSource="{StaticResource Icon_Vision}" />
                                 </Setter.Value>
                             </Setter>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Inactive}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Inactive}" />
                         </Trigger>
                         <MultiTrigger>
                             <MultiTrigger.Conditions>
                                 <Condition Property="IsChecked" Value="False"/>
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Accent}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Accent}" />
                             <Setter TargetName="Icon" Property="OpacityMask">
                                 <Setter.Value>
                                     <ImageBrush ImageSource="{StaticResource Icon_NoVision}" />
@@ -255,7 +255,7 @@
                                 <Condition Property="IsChecked" Value="True"/>
                                 <Condition Property="IsMouseOver" Value="True"/>
                             </MultiTrigger.Conditions>
-                            <Setter TargetName="Icon" Property="Background" Value="{StaticResource Brush_Accent}" />
+                            <Setter TargetName="Icon" Property="Background" Value="{DynamicResource Brush_Accent}" />
                             <Setter TargetName="Icon" Property="OpacityMask">
                                 <Setter.Value>
                                     <ImageBrush ImageSource="{StaticResource Icon_Vision}" />
@@ -296,7 +296,7 @@
                     </Grid>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{StaticResource Brush_Button}"/>
+                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{DynamicResource Brush_Button}"/>
                             <Trigger.EnterActions>
                                 <BeginStoryboard>
                                     <Storyboard>
@@ -331,10 +331,10 @@
                             </Trigger.ExitActions>
                         </Trigger>
                         <Trigger Property="IsPressed" Value="True">
-                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{StaticResource Brush_Button}"/>
+                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{DynamicResource Brush_Button}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="False">
-                            <Setter TargetName="Icon" Property="Opacity" Value="{StaticResource IconAppUnchecked_Opacity}"/>
+                            <Setter TargetName="Icon" Property="Opacity" Value="{DynamicResource IconAppUnchecked_Opacity}"/>
                         </Trigger>
                         <Trigger Property="IsChecked" Value="True">
                             <Setter TargetName="Icon" Property="Opacity" Value="1"/>
@@ -369,38 +369,13 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type ToggleButton}">
-                    <Border x:Name="RootBorder" BorderThickness="1" Background="{StaticResource Brush_Background_ComboBox}" CornerRadius="4"  Padding="{TemplateBinding Padding}">
+                    <Border x:Name="RootBorder" BorderThickness="1" Background="{DynamicResource Brush_Background_ComboBox}" CornerRadius="4"  Padding="{TemplateBinding Padding}">
                         <Border.Style>
                             <Style TargetType="{x:Type Border}">
-                                <Setter Property="BorderBrush">
-                                    <Setter.Value>
-                                        <SolidColorBrush Color="{StaticResource Color_Separator}" />
-                                    </Setter.Value>
-                                </Setter>
+                                <Setter Property="BorderBrush" Value="{DynamicResource Brush_Separator}"/>
                                 <Style.Triggers>
                                     <Trigger Property="IsMouseOver" Value="True">
-                                        <Trigger.EnterActions>
-                                            <BeginStoryboard>
-                                                <Storyboard Timeline.DesiredFrameRate="120">
-                                                    <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="{StaticResource Color_Border_Hover_CheckBox}" Duration="0:0:0.1">
-                                                        <ColorAnimation.EasingFunction>
-                                                            <QuadraticEase/>
-                                                        </ColorAnimation.EasingFunction>
-                                                    </ColorAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </Trigger.EnterActions>
-                                        <Trigger.ExitActions>
-                                            <BeginStoryboard>
-                                                <Storyboard Timeline.DesiredFrameRate="120">
-                                                    <ColorAnimation Storyboard.TargetProperty="(Border.BorderBrush).(SolidColorBrush.Color)" To="{StaticResource Color_Separator}" Duration="0:0:0.1">
-                                                        <ColorAnimation.EasingFunction>
-                                                            <QuadraticEase/>
-                                                        </ColorAnimation.EasingFunction>
-                                                    </ColorAnimation>
-                                                </Storyboard>
-                                            </BeginStoryboard>
-                                        </Trigger.ExitActions>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource Brush_CheckBox_Hover}"/>
                                     </Trigger>
                                 </Style.Triggers>
                             </Style>
@@ -411,7 +386,7 @@
                                 <ColumnDefinition Width="Auto"/>
                             </Grid.ColumnDefinitions>
                             <ContentPresenter Grid.Column="0" VerticalAlignment="Center"/>
-                            <Path x:Name="Arrow" Grid.Column="1" Data="M 0,2 L 4,6 L 8,2" Stroke="{StaticResource Brush_Highlighted}" StrokeThickness="1"  Margin="8,0,2,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                            <Path x:Name="Arrow" Grid.Column="1" Data="M 0,2 L 4,6 L 8,2" Stroke="{DynamicResource Brush_Highlighted}" StrokeThickness="1"  Margin="8,0,2,0" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                                 <Path.RenderTransform>
                                     <RotateTransform x:Name="ArrowRotate" Angle="0"/>
                                 </Path.RenderTransform>

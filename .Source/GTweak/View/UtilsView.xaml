@@ -14,9 +14,9 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0">
-            <TextBlock Margin="5" Width="Auto" Height="auto" TextAlignment="Center" FontFamily="{StaticResource Jura}" FontSize="13pt" Foreground="{StaticResource Brush_TextBlock_Inactivity}" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.IsTabStop="False" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
+            <TextBlock Margin="5" Width="Auto" Height="auto" TextAlignment="Center" FontFamily="{StaticResource Jura}" FontSize="13pt" Foreground="{DynamicResource Brush_TextBlock_Inactivity}" HorizontalAlignment="Center" VerticalAlignment="Center" KeyboardNavigation.IsTabStop="False" TextWrapping="Wrap" TextTrimming="CharacterEllipsis">
                <Run Text="{DynamicResource advice_part1_more}"/>
-               <Run Text="{DynamicResource advice_part2_more}" Foreground="{StaticResource Brush_Accent}"/>
+               <Run Text="{DynamicResource advice_part2_more}" Foreground="{DynamicResource Brush_Accent}"/>
                <Run Text="{DynamicResource advice_part3_more}"/>
             </TextBlock>
         </Grid>

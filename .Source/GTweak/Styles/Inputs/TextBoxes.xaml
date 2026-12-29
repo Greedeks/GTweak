@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style TargetType="{x:Type TextBox}">
-        <Setter Property="Foreground" Value="{StaticResource Brush_Highlighted}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush_Highlighted}"/>
         <Setter Property="FontFamily" Value="{StaticResource Jura}"/>
         <Setter Property="FontWeight" Value="Normal"/>
         <Setter Property="FontSize" Value="14" />
@@ -15,8 +15,8 @@
         <Setter Property="Height" Value="30" />
         <Setter Property="Cursor" Value="IBeam" />
         <Setter Property="VerticalContentAlignment" Value="Center" />
-        <Setter Property="CaretBrush" Value="{StaticResource Brush_Highlighted}"/>
-        <Setter Property="SelectionBrush" Value="{StaticResource Brush_Accent}"/>
+        <Setter Property="CaretBrush" Value="{DynamicResource Brush_Highlighted}"/>
+        <Setter Property="SelectionBrush" Value="{DynamicResource Brush_Accent}"/>
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="{x:Type TextBox}">
@@ -25,14 +25,14 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Grid.ColumnSpan="2" CornerRadius="6" Opacity="0.4" Background="{StaticResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+                        <Border Grid.ColumnSpan="2" CornerRadius="6" Opacity="0.4" Background="{DynamicResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                             <Border.RenderTransform>
                                 <TranslateTransform X="3" Y="6"/>
                             </Border.RenderTransform>
                         </Border>
-                        <Border Grid.ColumnSpan="2" x:Name="border" Background="{StaticResource Brush_Background_TextBox}"  BorderBrush="Transparent" BorderThickness="1" CornerRadius="6"/>
+                        <Border Grid.ColumnSpan="2" x:Name="border" Background="{DynamicResource Brush_Background_TextBox}"  BorderBrush="Transparent" BorderThickness="1" CornerRadius="6"/>
                         <ScrollViewer Grid.Column="0" x:Name="PART_ContentHost" Margin="5,0,0,0" VerticalAlignment="Center" />
-                        <Label Grid.Column="0" Margin="5,0,5,0" x:Name="WaterMarkLabel" Content="{TemplateBinding Tag}" VerticalAlignment="Center" Visibility="Collapsed" Foreground="{StaticResource Brush_Inactive}" FontFamily="{StaticResource Jura}"/>
+                        <Label Grid.Column="0" Margin="5,0,5,0" x:Name="WaterMarkLabel" Content="{TemplateBinding Tag}" VerticalAlignment="Center" Visibility="Collapsed" Foreground="{DynamicResource Brush_Inactive}" FontFamily="{StaticResource Jura}"/>
                         <Button Grid.Column="1" x:Name="PART_ClearButton" Style="{StaticResource ButtonClearTextBox}" Width="20" Height="20" Margin="0,0,8,0" Visibility="Collapsed"/>
                     </Grid>
                     <ControlTemplate.Triggers>
@@ -40,13 +40,13 @@
                             <Setter Property="Visibility" TargetName="WaterMarkLabel" Value="Visible"/>
                         </Trigger>
                         <Trigger Property="IsEnabled" Value="False">
-                            <Setter Property="Foreground" Value="{StaticResource Brush_Inactive}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush_Inactive}"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="BorderBrush" Value="{StaticResource Brush_Border_Description}" TargetName="border"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush_Border_Description}" TargetName="border"/>
                         </Trigger>
                         <Trigger Property="IsKeyboardFocused" Value="True">
-                            <Setter Property="BorderBrush" Value="{StaticResource Brush_Separator}" TargetName="border"/>
+                            <Setter Property="BorderBrush" Value="{DynamicResource Brush_Separator}" TargetName="border"/>
                         </Trigger>
                     </ControlTemplate.Triggers>
                 </ControlTemplate>

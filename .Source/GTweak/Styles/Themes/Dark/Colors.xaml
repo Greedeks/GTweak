@@ -6,7 +6,8 @@
     <Color x:Key="Color_Shadow_Danger">#FF1A3E</Color>
     <Color x:Key="Color_Separator">#434544</Color>
 
-    <SolidColorBrush x:Key="Brush_Background" Color="#FF1E1E1E"/>
+    <Color x:Key="Color_Background">#FF1E1E1E</Color>
+    <SolidColorBrush x:Shared="False" x:Key="Brush_Background" Color="{DynamicResource Color_Background}"/>
     <SolidColorBrush x:Key="Brush_Accent" Color="{StaticResource Color_Accent}"/>
     <SolidColorBrush x:Key="Brush_Accent_B" Color="#7BB5FF" />
     <SolidColorBrush x:Key="Brush_Accent_Y" Color="#FFD97B" />
@@ -62,10 +63,14 @@
     <Color x:Key="Color_ToggleDot_Off">#FF666666</Color>
     <Color x:Key="Color_ToggleDot_On">#F7F7F7</Color>
 
+    <SolidColorBrush x:Key="Brush_Toggle_On" Color="{StaticResource Color_ToggleBG_On}"/>
     <SolidColorBrush x:Key="Brush_ToggleBorder_Off" Color="{StaticResource Color_ToggleBorder_Off}"/>
 
     <Color x:Key="Color_Border_Hover_CheckBox">#9B9C9C</Color>
     <Color x:Key="Color_Background_CheckBox">#40C279</Color>
+
+    <SolidColorBrush x:Key="Brush_CheckBox_Hover" Color="{StaticResource Color_Border_Hover_CheckBox}"/>
+    <SolidColorBrush x:Key="Brush_CheckBox_Checked" Color="{StaticResource Color_Background_CheckBox}"/>
 
     <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="IconAppUnchecked_Opacity">0.1</sys:Double>
     <sys:Double xmlns:sys="clr-namespace:System;assembly=mscorlib" x:Key="DataElement_Opacity">0.2</sys:Double>
