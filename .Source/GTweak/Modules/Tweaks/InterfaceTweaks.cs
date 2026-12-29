@@ -1081,7 +1081,8 @@ namespace GTweak.Modules.Tweaks
             }
             else if (Enum.TryParse<Checkbox>(controlName, out var cbKey) && _checkboxMappings.TryGetValue(cbKey, out var cbAction))
             {
-                Task.Run(() => cbAction.Apply(state));
+                // Both the UI and imported presets supply the checked state. Checkbox actions expect its inverse.
+                Task.Run(() => cbAction.Apply(!state));
             }
         }
     }
