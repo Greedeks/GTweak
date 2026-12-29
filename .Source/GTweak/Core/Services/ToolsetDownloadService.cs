@@ -6,6 +6,8 @@ using System.Linq;
 using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
@@ -52,87 +54,64 @@ namespace GTweak.Core.Services
         internal static async Task DownloadFile(string url, string destinationPath, string referrer, IProgress<double> progress, CancellationToken ct)
         {
             string tempPath = $"{destinationPath}.download";
-            long existingBytes = 0;
-            bool append = false;
-
-            if (File.Exists(tempPath))
-            {
-                existingBytes = new FileInfo(tempPath).Length;
-            }
-
-            if (existingBytes == 0)
-            {
-                progress?.Report(0);
-            }
+            string metadataPath = $"{tempPath}.etag";
+            long offset = File.Exists(tempPath) ? new FileInfo(tempPath).Length : 0;
+            EntityTagHeaderValue tag = offset > 0 ? ReadValidator(metadataPath, url) : null;
+            if (tag == null) offset = 0;
 
             try
             {
-                using HttpRequestMessage request = new HttpRequestMessage(HttpMethod.Get, url);
+                using HttpResponseMessage response = await RequestFile(url, referrer, offset, tag, ct);
+                if (response.StatusCode == HttpStatusCode.OK) offset = 0;
 
-                if (!string.IsNullOrEmpty(referrer))
+                long? total = offset == 0 ? response.Content.Headers.ContentLength : response.Content.Headers.ContentRange.Length;
+                long received = offset;
+                int lastProgress = -1;
+                void ReportProgress()
                 {
-                    request.Headers.Referrer = new Uri(referrer);
+                    int percent = total > 0 ? Math.Min(99, (int)(100.0 * received / total.Value)) : 0;
+                    if (percent == lastProgress) return;
+                    lastProgress = percent;
+                    progress?.Report(percent);
                 }
 
-                if (existingBytes > 0)
+                ct.ThrowIfCancellationRequested();
+                using (Stream input = await response.Content.ReadAsStreamAsync())
+                using (var output = new FileStream(tempPath, offset == 0 ? FileMode.Create : FileMode.Open, FileAccess.Write, FileShare.None))
                 {
-                    request.Headers.Range = new RangeHeaderValue(existingBytes, null);
-                }
-
-                using HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-
-                if (existingBytes > 0 && response.StatusCode == HttpStatusCode.OK)
-                {
-                    existingBytes = 0;
-                    append = false;
-                    progress?.Report(0);
-                }
-                else if (response.StatusCode == HttpStatusCode.PartialContent && existingBytes > 0)
-                {
-                    append = true;
-                }
-
-                response.EnsureSuccessStatusCode();
-
-                long contentLength = response.Content.Headers.ContentLength ?? -1L;
-                long totalBytes = contentLength;
-
-                if (response.StatusCode == HttpStatusCode.PartialContent && contentLength > 0)
-                {
-                    totalBytes = existingBytes + contentLength;
-                }
-
-                long totalReadBytes = existingBytes;
-                int lastReportedProgress = -1;
-
-                using (Stream streamToReadFrom = await response.Content.ReadAsStreamAsync())
-                using (FileStream fileStream = new FileStream(tempPath, append ? FileMode.Append : FileMode.Create, FileAccess.Write, FileShare.None))
-                {
-                    byte[] buffer = new byte[8192];
-                    int readBytes;
-
-                    if (progress != null && totalBytes > 0 && existingBytes > 0)
+                    if (offset == 0)
                     {
-                        int initialProgress = (int)Math.Round((double)existingBytes / totalBytes * 100);
-                        progress.Report(initialProgress);
-                        lastReportedProgress = initialProgress;
-                    }
-
-                    while ((readBytes = await streamToReadFrom.ReadAsync(buffer, 0, buffer.Length, ct)) > 0)
-                    {
-                        await fileStream.WriteAsync(buffer, 0, readBytes, ct);
-                        totalReadBytes += readBytes;
-
-                        if (totalBytes > 0 && progress != null)
+                        File.Delete(metadataPath);
+                        EntityTagHeaderValue current = response.Headers.ETag;
+                        if (current != null && !current.IsWeak && current.Tag != "*")
                         {
-                            int newProgress = (int)Math.Round((double)totalReadBytes / totalBytes * 100);
-                            if (newProgress != lastReportedProgress)
-                            {
-                                progress.Report(newProgress);
-                                lastReportedProgress = newProgress;
-                            }
+                            File.WriteAllLines(metadataPath, new[] { ResourceKey(url), current.Tag });
                         }
                     }
+                    else
+                    {
+                        if (output.Length != offset || !tag.Equals(ReadValidator(metadataPath, url)))
+                        {
+                            throw new HttpRequestException("The partial download changed while waiting for the server.");
+                        }
+                        output.Position = offset;
+                    }
+
+                    ReportProgress();
+                    byte[] buffer = new byte[8192];
+                    int count;
+                    while ((count = await input.ReadAsync(buffer, 0, buffer.Length, ct)) > 0)
+                    {
+                        await output.WriteAsync(buffer, 0, count, ct);
+                        received += count;
+                        ReportProgress();
+                    }
+                }
+
+                ct.ThrowIfCancellationRequested();
+                if (received == offset || (total.HasValue && received != total.Value))
+                {
+                    throw new HttpRequestException("The download is empty or incomplete.");
                 }
 
                 if (File.Exists(destinationPath))
@@ -144,12 +123,69 @@ namespace GTweak.Core.Services
                     File.Move(tempPath, destinationPath);
                 }
 
+                try { File.Delete(metadataPath); }
+                catch (Exception ex) { ErrorLogger.LogDebug(ex); }
                 progress?.Report(100);
             }
             catch (Exception ex)
             {
                 ErrorLogger.LogDebug(ex);
                 throw;
+            }
+        }
+
+        // ETags are scoped to a resource. Do not persist URLs that may contain signed query parameters.
+        private static string ResourceKey(string url)
+        {
+            using var sha = SHA256.Create();
+            return Convert.ToBase64String(sha.ComputeHash(Encoding.UTF8.GetBytes(url)));
+        }
+
+        private static EntityTagHeaderValue ReadValidator(string path, string url)
+        {
+            if (!File.Exists(path) || new FileInfo(path).Length > 8192) return null;
+            string[] lines = File.ReadAllLines(path);
+            if (lines.Length != 2 || lines[0] != ResourceKey(url) ||
+                !EntityTagHeaderValue.TryParse(lines[1], out EntityTagHeaderValue tag) || tag.IsWeak || tag.Tag == "*")
+            {
+                return null;
+            }
+            return tag;
+        }
+
+        private static async Task<HttpResponseMessage> RequestFile(string url, string referrer, long offset, EntityTagHeaderValue tag, CancellationToken ct)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Get, url);
+            if (!string.IsNullOrEmpty(referrer)) request.Headers.Referrer = new Uri(referrer);
+            if (tag != null)
+            {
+                request.Headers.Range = new RangeHeaderValue(offset, null);
+                request.Headers.IfRange = new RangeConditionHeaderValue(tag);
+            }
+
+            HttpResponseMessage response = await _httpClient.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            if (response.StatusCode == HttpStatusCode.OK) return response;
+
+            if (tag != null && (response.StatusCode == HttpStatusCode.PartialContent || response.StatusCode == HttpStatusCode.RequestedRangeNotSatisfiable))
+            {
+                ContentRangeHeaderValue range = response.Content.Headers.ContentRange;
+                long? length = response.Content.Headers.ContentLength;
+                if (response.StatusCode == HttpStatusCode.PartialContent && tag.Equals(response.Headers.ETag) &&
+                    range?.Unit == "bytes" && range.From == offset && range.Length > offset &&
+                    range.To == range.Length - 1 && (!length.HasValue || length == range.Length - offset))
+                {
+                    return response;
+                }
+
+                // Retry once without a range. A second partial response must not be published as a full file.
+                response.Dispose();
+                return await RequestFile(url, referrer, 0, null, ct);
+            }
+
+            using (response)
+            {
+                response.EnsureSuccessStatusCode();
+                throw new HttpRequestException($"Unexpected download status: {response.StatusCode}");
             }
         }
 
