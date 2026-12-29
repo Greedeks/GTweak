@@ -6,7 +6,7 @@
              xmlns:b="clr-namespace:GTweak.Behaviors"
              xmlns:uc="clr-namespace:GTweak.Assets.UserControls"
              xmlns:local="clr-namespace:GTweak.View"
-             mc:Ignorable="d" d:Width="1014" Style="{StaticResource LaunchPage}">
+             mc:Ignorable="d" d:Width="1014" Style="{StaticResource LaunchPage}" KeyboardNavigation.TabNavigation="Continue">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="auto" />
@@ -22,7 +22,7 @@
         </Grid>
 
         <Grid Grid.Row="1" Margin="0,5,0,0">
-            <ScrollViewer b:ScrollFadeBehavior.EnableFade="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+            <ScrollViewer KeyboardNavigation.TabNavigation="Continue" b:ScrollFadeBehavior.EnableFade="True" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                 <uc:FlowPanel Margin="10,10,10,20" HorizontalSpacing="5" VerticalSpacing="10" ContentAlignment="Stretch" HorizontalAlignment="Stretch" VerticalAlignment="Top">
                     <uc:Card Title="{DynamicResource title_licens_more}" Description="{DynamicResource text_licens_more}" BtnContent="{DynamicResource btn_activation}" ClickButton="BtnLicenseWindows_ClickButton">
                         <uc:Card.IconStyle>

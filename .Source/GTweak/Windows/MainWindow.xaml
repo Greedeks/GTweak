@@ -8,7 +8,7 @@
         xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
         xmlns:local="clr-namespace:GTweak"
         mc:Ignorable="d" Icon="/GTweak.ico"
-        Background="Transparent" WindowStyle="None" IsTabStop="False" KeyboardNavigation.TabNavigation="None" FocusVisualStyle="{x:Null}" SnapsToDevicePixels="True" UseLayoutRounding="True"
+        Background="Transparent" WindowStyle="None" IsTabStop="False" FocusVisualStyle="{x:Null}" SnapsToDevicePixels="True" UseLayoutRounding="True"
         ExtendsContentIntoTitleBar="True" WindowBackdropType="Mica" WindowCornerPreference="Round" MinWidth="700" MinHeight="400"
         Title="GTweak" d:Height="650" d:Width="1094" Loaded="Window_Loaded" Topmost="{Binding EnableTopMost}">
     <ui:FluentWindow.DataContext>
@@ -182,11 +182,21 @@
             </Grid>
 
             <Grid Grid.Column="1">
-                <ContentControl Content="{Binding CurrentView}" IsTabStop="False" KeyboardNavigation.TabNavigation="None" Margin="5,5,0,5" PreviewMouseLeftButtonUp="ContentControl_PreviewMouseLeftButtonUp"/>
+                <ContentControl Content="{Binding CurrentView}" IsTabStop="False" Margin="5,5,0,5" PreviewMouseLeftButtonUp="ContentControl_PreviewMouseLeftButtonUp">
+                    <ContentControl.Style>
+                        <Style TargetType="ContentControl">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsVisible, ElementName=OverlayDialog}" Value="True">
+                                    <Setter Property="IsEnabled" Value="False"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </ContentControl.Style>
+                </ContentControl>
 
                 <Grid x:Name="OverlayDialog" Panel.ZIndex="100" Visibility="Collapsed">
                     <Grid Background="{StaticResource Brush_Background}" Opacity="0.9"/>
-                    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <ScrollViewer KeyboardNavigation.TabNavigation="Cycle" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                         <Grid HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,100,0,0">
                             <StackPanel Orientation="Vertical">
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
@@ -197,8 +207,8 @@
                                 <TextBlock x:Name="DialogQuestion" Margin="0,10,0,0" Style="{StaticResource TextDefault}" MaxWidth="700" Foreground="{DynamicResource Brush_Accent}" FontSize="16px" TextAlignment="Center" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
 
                                 <StackPanel Margin="0,20,0,0" HorizontalAlignment="Center" Orientation="Horizontal">
-                                    <Button x:Name="DialogBtnPrimary" Style="{StaticResource ButtonContent}" HorizontalAlignment="Left" MinWidth="120"/>
-                                    <Button x:Name="DialogBtnSecondary" Margin="50,0,0,0" Style="{StaticResource ButtonContent_Inverted}" HorizontalAlignment="Right" MinWidth="120"/>
+                                    <Button x:Name="DialogBtnPrimary" Focusable="True" FocusVisualStyle="{StaticResource CardButtonFocus}" Style="{StaticResource ButtonContent}" HorizontalAlignment="Left" MinWidth="120"/>
+                                    <Button x:Name="DialogBtnSecondary" Margin="50,0,0,0" Focusable="True" FocusVisualStyle="{StaticResource CardButtonFocus}" Style="{StaticResource ButtonContent_Inverted}" HorizontalAlignment="Right" MinWidth="120"/>
                                 </StackPanel>
                             </StackPanel>
                         </Grid>

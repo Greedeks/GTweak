@@ -1,7 +1,6 @@
 using System;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 
 namespace GTweak.Assets.UserControls
 {
@@ -92,8 +91,8 @@ namespace GTweak.Assets.UserControls
             InitializeComponent();
         }
 
-        private void CardButton_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) => ClickButton?.Invoke(this, EventArgs.Empty);
+        private void CardButton_Click(object sender, RoutedEventArgs e) => ClickButton?.Invoke(this, EventArgs.Empty);
 
-        private void CardButtonSecondary_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e) => ClickButtonSecondary?.Invoke(this, EventArgs.Empty);
+        private void CardButtonSecondary_Click(object sender, RoutedEventArgs e) => ClickButtonSecondary?.Invoke(this, EventArgs.Empty);
     }
 }

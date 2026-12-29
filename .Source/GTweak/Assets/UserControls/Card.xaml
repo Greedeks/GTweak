@@ -5,7 +5,7 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:GTweak.Assets.UserControls"
              mc:Ignorable="d" 
-             d:Height="auto" d:Width="auto" IsTabStop="False" Focusable="False" KeyboardNavigation.TabNavigation="None"
+             d:Height="auto" d:Width="auto" IsTabStop="False" Focusable="False"
              SnapsToDevicePixels="True" UseLayoutRounding="True">
     <Grid HorizontalAlignment="Stretch">
         <Border CornerRadius="8" Opacity="0.5" Background="{StaticResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
@@ -36,8 +36,8 @@
                 </Grid>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Bottom">
-                    <Button x:Name="CardButtonSecondary" Margin="0,0,8,0" Style="{StaticResource ButtonContent}" PreviewMouseLeftButtonUp="CardButtonSecondary_PreviewMouseLeftButtonUp" Visibility="Collapsed"/>
-                    <Button x:Name="CardButton" Style="{StaticResource ButtonContent_Inverted}" PreviewMouseLeftButtonUp="CardButton_PreviewMouseLeftButtonUp"/>
+                    <Button x:Name="CardButtonSecondary" Margin="0,0,8,0" Style="{StaticResource ButtonContent}" Focusable="True" FocusVisualStyle="{StaticResource CardButtonFocus}" Click="CardButtonSecondary_Click" Visibility="Collapsed"/>
+                    <Button x:Name="CardButton" Style="{StaticResource ButtonContent_Inverted}" Focusable="True" FocusVisualStyle="{StaticResource CardButtonFocus}" Click="CardButton_Click"/>
                 </StackPanel>
 
             </Grid>
