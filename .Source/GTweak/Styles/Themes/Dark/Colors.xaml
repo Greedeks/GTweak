@@ -10,7 +10,7 @@
     <SolidColorBrush x:Key="Brush_Accent" Color="{StaticResource Color_Accent}"/>
     <SolidColorBrush x:Key="Brush_Accent_B" Color="#7BB5FF" />
     <SolidColorBrush x:Key="Brush_Accent_Y" Color="#FFD97B" />
-    <SolidColorBrush x:Key="Brush_Inactive" Color="#808080"/>
+    <SolidColorBrush x:Key="Brush_Inactive" Color="#8C8C8C"/>
     <SolidColorBrush x:Key="Brush_Highlighted" Color="#FFFFFF"/>
     <SolidColorBrush x:Key="Brush_Highlighted_Inverted" Color="#2C2E2D"/>
     <SolidColorBrush x:Key="Brush_ShadowOverlay" Color="#33000000"/>
