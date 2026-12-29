@@ -240,16 +240,16 @@ namespace GTweak.Modules.Tweaks
                 [Checkbox.ExplorerHome] = (
                     Check: () =>
                     {
-                        return HardwareData.OS.IsWin11 && (((HardwareData.OS.Build > 22621m && (RegistryHelper.KeyExists(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}") ||
+                        return HardwareData.OS.IsWin11 && (((HardwareData.OS.CompareBuild(22621) > 0 && (RegistryHelper.KeyExists(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}") ||
                         RegistryHelper.KeyExists(Registry.LocalMachine, @"SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}"))) ||
-                        (HardwareData.OS.Build <= 22621m && (RegistryHelper.KeyExists(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace_36354489\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}") ||
+                        (HardwareData.OS.CompareBuild(22621) <= 0 && (RegistryHelper.KeyExists(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace_36354489\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}") ||
                         RegistryHelper.KeyExists(Registry.LocalMachine, @"SOFTWARE\Wow6432Node\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace_36354489\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}")))) ||
                         RegistryHelper.CheckValue(@"HKEY_CURRENT_USER\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}", "System.IsPinnedToNameSpaceTree", "0") ||
                         RegistryHelper.CheckValue(@"HKEY_CURRENT_USER\Software\Classes\CLSID\{f874310e-b6b7-47dc-bc84-b9e6b38f5903}\ShellFolder", "Attributes", unchecked((int)0xB0940064).ToString()));
                     },
                     Apply: (state) =>
                     {
-                        string baseKey = HardwareData.OS.Build > 22621m ? @"NameSpace" : @"NameSpace_36354489";
+                        string baseKey = HardwareData.OS.CompareBuild(22621) > 0 ? @"NameSpace" : @"NameSpace_36354489";
                         if (state)
                         {
                             RegistryHelper.DeleteFolderTree(Registry.LocalMachine, $@"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Desktop\{baseKey}\{{f874310e-b6b7-47dc-bc84-b9e6b38f5903}}");
@@ -822,7 +822,7 @@ namespace GTweak.Modules.Tweaks
                             RegistryHelper.Write(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarDa", state ? 1 : 0, RegistryValueKind.DWord);
                             RegistryHelper.Write(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "TaskbarMn", state ? 1 : 0, RegistryValueKind.DWord);
 
-                            if (state || HardwareData.OS.Build.CompareTo(22635.3785m) < 0)
+                            if (state || HardwareData.OS.CompareBuild(22635, 3785) < 0)
                             {
                                 RegistryHelper.Write(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\Desktop\NameSpace\{2cc5ca98-6485-489a-920e-b3e88a6ccce3}", "", "Windows Spotlight", RegistryValueKind.String);
                                 RegistryHelper.DeleteValue(Registry.CurrentUser, @"Software\Microsoft\Windows\CurrentVersion\Explorer\HideDesktopIcons\NewStartPanel", "{2cc5ca98-6485-489a-920e-b3e88a6ccce3}");
@@ -1000,12 +1000,12 @@ namespace GTweak.Modules.Tweaks
                 [Toggle.OpenQuickAccess] = (
                     Check: () =>
                     {
-                        return HardwareData.OS.Build >= 22621m ? RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer", "HubMode", "1") :
+                        return HardwareData.OS.Build >= 22621 ? RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer", "HubMode", "1") :
                         RegistryHelper.CheckValue(@"HKEY_CURRENT_USER\SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "LaunchTo", "1");
                     },
                     Apply: (state) =>
                     {
-                        if (HardwareData.OS.Build >= 22621m)
+                        if (HardwareData.OS.Build >= 22621)
                         {
                             RegistryHelper.Write(Registry.LocalMachine, @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer", "HubMode", state ? 0 : 1, RegistryValueKind.DWord);
                         }
@@ -1020,14 +1020,14 @@ namespace GTweak.Modules.Tweaks
                     Check: () =>
                     {
                         return RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "DisableCABC", "1") ||
-                        (HardwareData.OS.Build >= 22000m && RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "CABCOption", "0"));
+                        (HardwareData.OS.Build >= 22000 && RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "CABCOption", "0"));
                     },
                     Apply: (state) =>
                     {
                         if (state)
                         {
                             RegistryHelper.DeleteValue(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "DisableCABC");
-                            if (HardwareData.OS.Build >= 22000m)
+                            if (HardwareData.OS.Build >= 22000)
                             {
                                 RegistryHelper.DeleteValue(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "CABCOption");
                             }
@@ -1035,7 +1035,7 @@ namespace GTweak.Modules.Tweaks
                         else
                         {
                             RegistryHelper.Write(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "DisableCABC", 1, RegistryValueKind.DWord);
-                            if (HardwareData.OS.Build >= 22000m)
+                            if (HardwareData.OS.Build >= 22000)
                             {
                                 RegistryHelper.Write(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Control\GraphicsDrivers", "CABCOption", 0, RegistryValueKind.DWord);
                             }

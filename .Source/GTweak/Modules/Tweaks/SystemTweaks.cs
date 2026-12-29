@@ -497,7 +497,7 @@ namespace GTweak.Modules.Tweaks
                     {
                         RegistryHelper.Write(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\mpssvc", "Start", state ? 2 : 4, RegistryValueKind.DWord);
                         CommandExecutor.RunCommand($"/c netsh advfirewall set allprofiles state {(state ? "on" : "off")}");
-                        if (HardwareData.OS.Build.CompareTo(22621.521m) >= 0)
+                        if (HardwareData.OS.CompareBuild(22621, 521) >= 0)
                         {
                             RegistryHelper.Write(Registry.LocalMachine, @"SYSTEM\CurrentControlSet\Services\wtd", "Start", state ? 2 : 4, RegistryValueKind.DWord);
                         }
@@ -704,7 +704,7 @@ namespace GTweak.Modules.Tweaks
                     Check: () =>
                     {
                         return RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Dwm", "OverlayTestMode", "5") ||
-                        (HardwareData.OS.Build >= 26200m && RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Dwm", "EnableOverlay", "0"));
+                        (HardwareData.OS.Build >= 26200 && RegistryHelper.CheckValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\Dwm", "EnableOverlay", "0"));
                     },
                     Apply: (state, _) =>
                     {
