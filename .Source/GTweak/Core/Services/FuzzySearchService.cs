@@ -41,7 +41,7 @@ namespace GTweak.Core.Services
                 return true;
             }
 
-            return CheckWordsFuzzyMatch(sourceText, normalizedQuery);
+            return normalizedQuery.Length > 1 && CheckWordsFuzzyMatch(sourceText, normalizedQuery);
         }
 
         private bool CheckWordsFuzzyMatch(string sourceText, string normalizedQuery)
