@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -101,18 +102,6 @@ namespace GTweak.Modules.Maintenance
             return fullPath.StartsWith(@"\\", StringComparison.Ordinal) ? @"\\?\UNC\" + fullPath.Substring(2) : @"\\?\" + fullPath;
         }
 
-        internal bool IsCompressed(string path)
-        {
-            try
-            {
-                uint attributes = GetFileAttributesW(GetExtendedPath(path));
-                return attributes != INVALID_FILE_ATTRIBUTES && (attributes & (uint)FileAttributes.Compressed) != 0;
-            }
-            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
-
-            return false;
-        }
-
         internal async Task<bool> IsSupportNtfs(string path)
         {
             try
@@ -135,9 +124,9 @@ namespace GTweak.Modules.Maintenance
             return false;
         }
 
-        internal async Task ManageCompression(string directoryPath, bool compress, CancellationToken cancellationToken = default)
+        internal Task<bool> ManageCompression(string directoryPath, bool compress, CancellationToken cancellationToken = default)
         {
-            await Task.Run(() =>
+            return Task.Run(() =>
             {
                 cancellationToken.ThrowIfCancellationRequested();
 
@@ -149,23 +138,25 @@ namespace GTweak.Modules.Maintenance
                     throw new DirectoryNotFoundException(directoryPath);
                 }
 
-                if ((rootAttributes & (uint)FileAttributes.ReparsePoint) != 0)
+                if ((rootAttributes & (uint)(FileAttributes.ReparsePoint | FileAttributes.Encrypted)) != 0)
                 {
-                    return;
+                    throw new IOException("Cannot change compression on an encrypted or reparse point target.");
                 }
 
                 bool isRootDirectory = (rootAttributes & (uint)FileAttributes.Directory) != 0;
-                bool isRootEncrypted = (rootAttributes & (uint)FileAttributes.Encrypted) != 0;
                 bool isRootCompressed = (rootAttributes & (uint)FileAttributes.Compressed) != 0;
 
-                if (!isRootEncrypted && isRootCompressed != compress)
+                int changed = 0;
+                int failed = 0;
+                if (isRootCompressed != compress)
                 {
                     ChangeCompressionState(rootPath, isRootDirectory, rootAttributes, compress);
+                    changed++;
                 }
 
                 if (!isRootDirectory)
                 {
-                    return;
+                    return changed != 0;
                 }
 
                 ParallelOptions parallelOptions = new ParallelOptions
@@ -176,9 +167,21 @@ namespace GTweak.Modules.Maintenance
 
                 Parallel.ForEach(GetCompressionTargets(rootPath, compress, cancellationToken), parallelOptions, target =>
                 {
-                    try { ChangeCompressionState(target.Path, target.IsDirectory, target.Attributes, compress); }
-                    catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+                    try
+                    {
+                        ChangeCompressionState(target.Path, target.IsDirectory, target.Attributes, compress);
+                        Interlocked.Increment(ref changed);
+                    }
+                    catch (Win32Exception ex)
+                    {
+                        Interlocked.Increment(ref failed);
+                        ErrorLogger.LogDebug(ex);
+                    }
                 });
+
+                cancellationToken.ThrowIfCancellationRequested();
+                if (failed != 0) { throw new IOException($"Failed to update compression on {failed} items."); }
+                return changed != 0;
             }, cancellationToken);
         }
 
@@ -195,7 +198,10 @@ namespace GTweak.Modules.Maintenance
 
                 if (findHandle == _invalidHandleValue)
                 {
-                    continue;
+                    const int errorFileNotFound = 2;
+                    int error = Marshal.GetLastWin32Error();
+                    if (error == errorFileNotFound) { continue; } // Empty directory.
+                    throw new Win32Exception(error);
                 }
 
                 try
@@ -239,6 +245,10 @@ namespace GTweak.Modules.Maintenance
                         }
                     }
                     while (FindNextFileW(findHandle, out findData));
+
+                    const int errorNoMoreFiles = 18;
+                    int error = Marshal.GetLastWin32Error();
+                    if (error != errorNoMoreFiles) { throw new Win32Exception(error); }
                 }
                 finally
                 {
@@ -261,17 +271,20 @@ namespace GTweak.Modules.Maintenance
                 using SafeFileHandle handle = CreateFileW(extendedPath, GENERIC_READ | GENERIC_WRITE, FileShare.ReadWrite | FileShare.Delete, IntPtr.Zero, OPEN_EXISTING, flags, IntPtr.Zero);
                 if (handle.IsInvalid)
                 {
-                    return;
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
                 }
 
                 ushort compressionFormat = compress ? COMPRESSION_FORMAT_DEFAULT : COMPRESSION_FORMAT_NONE;
-                DeviceIoControl(handle, FSCTL_SET_COMPRESSION, ref compressionFormat, sizeof(ushort), IntPtr.Zero, 0, out _, IntPtr.Zero);
+                if (!DeviceIoControl(handle, FSCTL_SET_COMPRESSION, ref compressionFormat, sizeof(ushort), IntPtr.Zero, 0, out _, IntPtr.Zero))
+                {
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
+                }
             }
             finally
             {
-                if (strippedReadOnly)
+                if (strippedReadOnly && !SetFileAttributesW(extendedPath, originalAttributes))
                 {
-                    SetFileAttributesW(extendedPath, originalAttributes);
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
                 }
             }
         }

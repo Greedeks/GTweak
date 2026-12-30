@@ -1,4 +1,5 @@
 using System;
+using System.Threading.Tasks;
 using System.Windows.Controls;
 using GTweak.Core.Interfaces;
 using GTweak.Modules.Common;
@@ -98,75 +99,36 @@ namespace GTweak.View
             }
         }
 
-        private async void BtnCompression_ClickButton(object sender, EventArgs e)
+        private async void BtnCompression_ClickButton(object sender, EventArgs e) => await SetCompressionAsync(true);
+
+        private async void BtnDecompression_ClickButton(object sender, EventArgs e) => await SetCompressionAsync(false);
+
+        private async Task SetCompressionAsync(bool compress)
         {
             VistaFolderBrowserDialog folderDialog = new VistaFolderBrowserDialog();
+            if (folderDialog.ShowDialog() != true) { return; }
 
-            if (folderDialog.ShowDialog() == false)
+            string selectedPath = folderDialog.SelectedPath;
+            if (!await _ntfsCompressor.IsSupportNtfs(selectedPath))
             {
+                NotificationManager.Warn("notsupport_ntfs_noty").Perform();
                 return;
             }
 
-            string selectedPath = folderDialog.SelectedPath;
-
-            if (await _ntfsCompressor.IsSupportNtfs(selectedPath))
+            try
             {
-                bool isCompressed = _ntfsCompressor.IsCompressed(selectedPath);
-
-                if (isCompressed)
+                // The directory attribute says nothing about files skipped on a previous run.
+                bool changed = await _ntfsCompressor.ManageCompression(selectedPath, compress);
+                if (changed)
                 {
-                    NotificationManager.Info("ready_compression_noty").Perform();
+                    NotificationManager.Info(compress ? "success_compression_noty" : "success_decompression_noty").WithDelay(500).Perform();
                 }
                 else
                 {
-                    try
-                    {
-                        await _ntfsCompressor.ManageCompression(selectedPath, true);
-                        NotificationManager.Info("success_compression_noty").WithDelay(500).Perform();
-                    }
-                    catch { NotificationManager.Warn("error_compression_noty").Perform(); }
+                    NotificationManager.Info(compress ? "ready_compression_noty" : "ready_decompression_noty").Perform();
                 }
             }
-            else
-            {
-                NotificationManager.Warn("notsupport_ntfs_noty").Perform();
-            }
-        }
-
-
-        private async void BtnDecompression_ClickButton(object sender, EventArgs e)
-        {
-            VistaFolderBrowserDialog folderDialog = new VistaFolderBrowserDialog();
-
-            if (folderDialog.ShowDialog() == false)
-            {
-                return;
-            }
-
-            string selectedPath = folderDialog.SelectedPath;
-
-            if (await _ntfsCompressor.IsSupportNtfs(selectedPath))
-            {
-                bool isCompressed = _ntfsCompressor.IsCompressed(selectedPath);
-
-                if (isCompressed)
-                {
-                    try
-                    {
-                        await _ntfsCompressor.ManageCompression(selectedPath, false);
-                        NotificationManager.Info("success_decompression_noty").WithDelay(500).Perform();
-                    }
-                    catch { NotificationManager.Warn("error_compression_noty").Perform(); }
-                }
-                else
-                {
-                    NotificationManager.Info("ready_decompression_noty").Perform();
-                }
-            }
-            else
-            {
-                NotificationManager.Warn("notsupport_ntfs_noty").Perform();
-            }
+            catch { NotificationManager.Warn("error_compression_noty").Perform(); }
         }
 
         private async void BtnClear_ClickButton(object sender, EventArgs e)
