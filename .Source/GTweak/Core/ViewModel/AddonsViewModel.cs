@@ -29,6 +29,7 @@ namespace GTweak.Core.ViewModel
         private readonly object _locker = new object();
         private string _lastKnownFolderPath = string.Empty;
 
+        public bool IsFolderUnavailable { get; private set; }
         public string DirectoryPath => GlobalOptions.AddonsPath;
 
         public bool IsRunAsTrustedInstaller
@@ -45,10 +46,7 @@ namespace GTweak.Core.ViewModel
                 OpenFolderCommand = new RelayCommand(_ => OpenFolder());
                 UpdateCommand = new RelayCommand(_ => ScanFolder());
 
-                if (!string.IsNullOrWhiteSpace(GlobalOptions.AddonsPath) && Directory.Exists(GlobalOptions.AddonsPath))
-                {
-                    ScanFolder();
-                }
+                ScanFolder();
             }
         }
 
@@ -93,6 +91,12 @@ namespace GTweak.Core.ViewModel
         {
             try
             {
+                if (!File.Exists(addon.FilePath))
+                {
+                    ScanFolder();
+                    return;
+                }
+
                 string fileName = string.Empty, arguments = string.Empty;
 
                 switch (Path.GetExtension(addon.FilePath).ToLowerInvariant())
@@ -117,6 +121,19 @@ namespace GTweak.Core.ViewModel
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
 
+        private void SetFolderUnavailable(bool unavailable)
+        {
+            if (unavailable && Addons.Count != 0)
+            {
+                lock (_locker) { Addons.Clear(); }
+            }
+            if (IsFolderUnavailable != unavailable)
+            {
+                IsFolderUnavailable = unavailable;
+                OnPropertyChanged(nameof(IsFolderUnavailable));
+            }
+        }
+
         private void ScanFolder()
         {
             try
@@ -125,6 +142,7 @@ namespace GTweak.Core.ViewModel
 
                 if (string.IsNullOrWhiteSpace(path) || !Directory.Exists(path))
                 {
+                    SetFolderUnavailable(true);
                     return;
                 }
 
@@ -138,9 +156,11 @@ namespace GTweak.Core.ViewModel
                     _lastKnownFolderPath = path;
                 }
 
-                IOrderedEnumerable<string> files = Directory.EnumerateFiles(path, "*.*", SearchOption.TopDirectoryOnly)
-                                                         .Where(f => new[] { ".ps1", ".bat", ".cmd", ".reg" }.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
-                                                         .OrderBy(f => Path.GetFileName(f));
+                string[] files = Directory.EnumerateFiles(path, "*.*", SearchOption.TopDirectoryOnly)
+                                          .Where(f => new[] { ".ps1", ".bat", ".cmd", ".reg" }.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase))
+                                          .OrderBy(f => Path.GetFileName(f))
+                                          .ToArray();
+                SetFolderUnavailable(false);
 
                 List<string> currentFilePaths = Addons.Select(a => a.FilePath).ToList();
 
@@ -207,6 +227,11 @@ namespace GTweak.Core.ViewModel
                         }
                     }
                 }
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException)
+            {
+                SetFolderUnavailable(true);
+                ErrorLogger.LogDebug(ex);
             }
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }

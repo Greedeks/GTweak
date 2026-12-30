@@ -579,6 +579,7 @@
     <v:String x:Key="label_directory_adds">Directory</v:String>
     <v:String x:Key="label_count_adds">Count</v:String>
     <v:String x:Key="text_info_adds">Select a directory or make sure it is not empty</v:String>
+    <v:String x:Key="directory_unavailable_adds">The selected folder is unavailable. Select another folder or restore access to it.</v:String>
     <v:String x:Key="scripts_info_adds">After that, you will be able to run scripts (.ps1, .cmd, .bat, .reg) on this page</v:String>
     <!--#endregion-->
 

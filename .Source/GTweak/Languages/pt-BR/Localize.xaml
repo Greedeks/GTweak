@@ -579,6 +579,7 @@
     <v:String x:Key="label_directory_adds">Pasta</v:String>
     <v:String x:Key="label_count_adds">Quantidade</v:String>
     <v:String x:Key="text_info_adds">Selecione um diretório ou certifique‑se de que não está vazio</v:String>
+    <v:String x:Key="directory_unavailable_adds">A pasta selecionada está indisponível. Selecione outra pasta ou restaure o acesso.</v:String>
     <v:String x:Key="scripts_info_adds">Depois disso, você poderá executar scripts (.ps1, .cmd, .bat, .reg) nesta página</v:String>
     <!--#endregion-->
 

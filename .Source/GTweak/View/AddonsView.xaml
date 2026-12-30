@@ -114,8 +114,19 @@
                                 <TextBlock.RenderTransform>
                                     <TranslateTransform Y="20"/>
                                 </TextBlock.RenderTransform>
-                                    <Run Text="{DynamicResource text_info_adds}"/><LineBreak/>
-                                    <Run FontSize="15pt" Text="{DynamicResource scripts_info_adds}"/>
+                                <Run>
+                                    <Run.Style>
+                                        <Style TargetType="Run">
+                                            <Setter Property="Text" Value="{DynamicResource text_info_adds}"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsFolderUnavailable}" Value="True">
+                                                    <Setter Property="Text" Value="{DynamicResource directory_unavailable_adds}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Run.Style>
+                                </Run><LineBreak/>
+                                <Run FontSize="15pt" Text="{DynamicResource scripts_info_adds}"/>
                                 <TextBlock.Triggers>
                                     <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                                         <BeginStoryboard>
