@@ -57,6 +57,25 @@ namespace GTweak.Modules.Common
             }
         }
 
+        internal static void StartUpdatedInstance()
+        {
+            // The replacement checks the same single-instance mutex on startup.
+            _mutex.ReleaseMutex();
+            try
+            {
+                using Process next = Process.Start(new ProcessStartInfo(GlobalOptions.CurrentLocation) { UseShellExecute = false });
+                if (next == null)
+                {
+                    throw new InvalidOperationException("Could not start the updated application.");
+                }
+            }
+            catch
+            {
+                _mutex.WaitOne(0);
+                throw;
+            }
+        }
+
         internal static async Task CheckingSystemRequirements()
         {
             await Task.Run(() => new HardwareProvider().GetOperatingSystemInfo());

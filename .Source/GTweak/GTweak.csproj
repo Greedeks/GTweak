@@ -231,6 +231,7 @@
     <Compile Include="Core\Model\ToolsetModel.cs" />
     <Compile Include="Core\Services\ToolsetDownloadService.cs" />
     <Compile Include="Core\Services\ToolsetIconService.cs" />
+    <Compile Include="Core\Services\UpdateInstaller.cs" />
     <Compile Include="Core\ViewModel\AddonsViewModel.cs" />
     <Compile Include="Core\ViewModel\ConfidentialityViewModel.cs" />
     <Compile Include="Core\ViewModel\DataSystemViewModel.cs" />

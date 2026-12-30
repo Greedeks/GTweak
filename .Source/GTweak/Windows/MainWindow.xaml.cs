@@ -177,7 +177,6 @@ namespace GTweak.Windows
 
         private void BtnUpdate_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
         {
-            UpdateBanner.BeginAnimation(OpacityProperty, AnimationFactory.CreateIn(1, 0, 0.3, () => { UpdateBanner.Visibility = Visibility.Collapsed; }));
             Dispatcher.Invoke(() => new UpdateWindow().ShowDialog());
         }
 

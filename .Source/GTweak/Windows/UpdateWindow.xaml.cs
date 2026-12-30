@@ -1,10 +1,11 @@
 using System;
-using System.Net;
+using System.Net.Http;
+using System.Threading;
 using System.Windows;
 using System.Windows.Input;
+using GTweak.Core.Services;
 using GTweak.Modules.Common;
 using GTweak.Modules.Configuration;
-using GTweak.Modules.Helpers;
 using GTweak.Modules.Managers;
 using Wpf.Ui.Controls;
 
@@ -28,30 +29,37 @@ namespace GTweak.Windows
             }
         }
 
-        private void Window_Loaded(object sender, RoutedEventArgs e)
+        private async void Window_Loaded(object sender, RoutedEventArgs e)
         {
+            using var cancellation = new CancellationTokenSource(TimeSpan.FromMinutes(5));
+            void CancelDownload(object _, EventArgs args) => cancellation.Cancel();
+            Closed += CancelDownload;
             try
             {
-                string tempFileName = $"GTweak_{Guid.NewGuid().ToString("N").Substring(0, 8)}.exe";
-
-                using WebClient webClient = new WebClient();
-                webClient.DownloadProgressChanged += (_, e) =>
-                {
-                    ProgressDownload.Value = e.ProgressPercentage;
-                    SizeByte.Text = $"{e.BytesReceived / 1048576.0:F1} MB / {e.TotalBytesToReceive / 1048576.0:F1} MB";
-                };
-                webClient.DownloadFileCompleted += delegate
-                {
-                    CommandExecutor.RunCommand($"/c taskkill /f /im \"{GlobalOptions.CurrentName}\" && timeout /t 2 && del \"{GlobalOptions.CurrentLocation}\" && ren {tempFileName} \"{GlobalOptions.CurrentName}\" && \"{GlobalOptions.CurrentLocation}\"");
-                };
-                webClient.DownloadFileAsync(new Uri(PathTargets.Links.LatestUpdate.Resolved), tempFileName);
+                using var client = new HttpClient();
+                using HttpResponseMessage response = await client.GetAsync(PathTargets.Links.LatestUpdate.Resolved,
+                    HttpCompletionOption.ResponseHeadersRead, cancellation.Token);
+                using var registration = cancellation.Token.Register(response.Dispose);
+                await UpdateInstaller.InstallAsync(response, GlobalOptions.CurrentLocation, DownloadVersion,
+                    ReportProgress, RunGuard.StartUpdatedInstance, cancellation.Token);
+                Application.Current.Shutdown();
             }
-            catch
+            catch (Exception ex)
             {
-                Close();
-                NotificationManager.Warn("warn_update_noty").Perform();
+                ErrorLogger.LogDebug(ex);
+                if (IsVisible)
+                {
+                    Close();
+                    NotificationManager.Warn("warn_update_noty").Perform();
+                }
             }
+            finally { Closed -= CancelDownload; }
+        }
+
+        private void ReportProgress(long received, long total)
+        {
+            ProgressDownload.Value = 100.0 * received / total;
+            SizeByte.Text = $"{received / 1048576.0:F1} MB / {total / 1048576.0:F1} MB";
         }
     }
-
 }
