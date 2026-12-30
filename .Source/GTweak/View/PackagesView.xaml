@@ -4,14 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:b="clr-namespace:GTweak.Behaviors"
-             xmlns:vm="clr-namespace:GTweak.Core.ViewModel" 
              xmlns:uc="clr-namespace:GTweak.Assets.UserControls"
              xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
              xmlns:local="clr-namespace:GTweak.View"
              mc:Ignorable="d" d:Width="1014" Style="{StaticResource LaunchPage}">
-    <UserControl.DataContext>
-        <vm:PackagesViewModel />
-    </UserControl.DataContext>
     <UserControl.Resources>
         <Style TargetType="ToggleButton" x:Key="TglPackages" BasedOn="{StaticResource TglPackagesStyle}">
             <EventSetter Event="MouseEnter" Handler="Package_MouseEnter"/>
@@ -100,7 +96,7 @@
                     <ToggleButton x:Name="Hulu" IsChecked="{Binding [Hulu].Installed}" IsEnabled="{Binding [Hulu].IsUnavailable}" ToolTip="{DynamicResource Hulu_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_Hulu}"/>
                     <ToggleButton x:Name="Disney" IsChecked="{Binding [Disney].Installed}" IsEnabled="{Binding [Disney].IsUnavailable}" ToolTip="{DynamicResource Disney_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_Disney}"/>
                     <ToggleButton x:Name="Instagram" IsChecked="{Binding [Instagram].Installed}" IsEnabled="{Binding [Instagram].IsUnavailable}" ToolTip="{DynamicResource Instagram_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_Instagram}"/>
-                    <ToggleButton x:Name="Twitter" IsChecked="{Binding [TwitterX].Installed}" IsEnabled="{Binding [TwitterX].IsUnavailable}" ToolTip="{DynamicResource TwitterX_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_Twitter}"/>
+                    <ToggleButton x:Name="Twitter" IsChecked="{Binding [Twitter].Installed}" IsEnabled="{Binding [Twitter].IsUnavailable}" ToolTip="{DynamicResource TwitterX_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_Twitter}"/>
                     <ToggleButton x:Name="TikTok" IsChecked="{Binding [TikTok].Installed}" IsEnabled="{Binding [TikTok].IsUnavailable}" ToolTip="{DynamicResource TikTok_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_TikTok}"/>
                     <ToggleButton x:Name="Netflix" IsChecked="{Binding [Netflix].Installed}" IsEnabled="{Binding [Netflix].IsUnavailable}" ToolTip="{DynamicResource Netflix_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_Netflix}"/>
                     <ToggleButton x:Name="Viber" IsChecked="{Binding [Viber].Installed}" IsEnabled="{Binding [Viber].IsUnavailable}" ToolTip="{DynamicResource Viber_pkg}" Style="{StaticResource TglPackages}" Tag="{StaticResource Img_Viber}"/>
