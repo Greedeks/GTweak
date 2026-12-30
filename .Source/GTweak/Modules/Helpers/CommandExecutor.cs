@@ -1,9 +1,11 @@
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
+using System.Threading;
 using System.Threading.Tasks;
 using GTweak.Modules.Common;
 
@@ -29,15 +31,29 @@ namespace GTweak.Modules.Helpers
                 WorkingDirectory = Environment.GetFolderPath(Environment.SpecialFolder.System)
             };
 
-            using Process process = new Process { StartInfo = startInfo };
-            try { process.Start(); }
-            catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+            return await ReadOutputAsync(startInfo, TimeSpan.FromMinutes(2)).ConfigureAwait(false);
+        }
 
-            string output = process.StandardOutput.ReadToEnd();
-            string error = process.StandardError.ReadToEnd();
+        private static async Task<string> ReadOutputAsync(ProcessStartInfo startInfo, TimeSpan timeout)
+        {
+            using Process process = Process.Start(startInfo) ?? throw new InvalidOperationException("Command did not start.");
+            Task<string> stdout = process.StandardOutput.ReadToEndAsync();
+            Task stderr = process.StandardError.BaseStream.CopyToAsync(Stream.Null);
+            Task completed = Task.WhenAll(stdout, stderr, process.WaitForExitAsync());
 
-            await process.WaitForExitAsync().ConfigureAwait(false);
+            using var timer = new CancellationTokenSource();
+            if (await Task.WhenAny(completed, Task.Delay(timeout, timer.Token)).ConfigureAwait(false) != completed)
+            {
+                try { if (!process.HasExited) { process.Kill(); } }
+                catch (InvalidOperationException) { } // Exited between HasExited and Kill.
+                _ = completed.ContinueWith(t => { var error = t.Exception; ErrorLogger.LogDebug(error); },
+                    CancellationToken.None, TaskContinuationOptions.OnlyOnFaulted, TaskScheduler.Default);
+                throw new TimeoutException("Timed out waiting for command output.");
+            }
 
+            timer.Cancel();
+            await completed.ConfigureAwait(false);
+            string output = await stdout.ConfigureAwait(false);
             if (process.ExitCode == 0)
             {
                 return string.Join(Environment.NewLine, output.Split(new[] { Environment.NewLine }, StringSplitOptions.RemoveEmptyEntries));
