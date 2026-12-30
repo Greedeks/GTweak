@@ -41,7 +41,6 @@ namespace GTweak.Core.Services
                 return true;
             }
 
-            // One substitution would let any single-letter token match.
             return normalizedQuery.Length > 1 && CheckWordsFuzzyMatch(sourceText, normalizedQuery);
         }
 
