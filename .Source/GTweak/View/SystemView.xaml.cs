@@ -25,10 +25,11 @@ namespace GTweak.View
         private void Slider_ValueChanged(object sender, RoutedPropertyChangedEventArgs<double> e)
         {
             Slider slider = (Slider)sender;
-
-            JsonConfigManager.Write(JsonConfigManager.Section.System, slider.Name, (uint)slider.Value);
-
-            _sysTweaks.Apply(slider.Name, (uint)(slider.Value));
+            if (slider.IsLoaded && (slider.IsMouseCaptureWithin || slider.IsKeyboardFocusWithin || slider.IsMouseOver))
+            {
+                JsonConfigManager.Write(JsonConfigManager.Section.System, slider.Name, (uint)slider.Value);
+                _sysTweaks.Apply(slider.Name, (uint)slider.Value);
+            }
         }
 
         private void TglButton_ChangedState(object sender, RoutedEventArgs e)
