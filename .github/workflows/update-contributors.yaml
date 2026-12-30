@@ -1,16 +1,16 @@
 name: Update Contributors
 
 on:
-  pull_request_target:
+  push:
     branches: [main]
-    types: [closed]
+    paths-ignore:
+      - 'README*.md'
   schedule:
     - cron: '0 3 * * 1'
   workflow_dispatch:
 
 jobs:
   update:
-    if: github.event_name != 'pull_request_target' || github.event.pull_request.merged == true
     runs-on: ubuntu-latest
     permissions:
       contents: write

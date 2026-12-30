@@ -53,12 +53,12 @@ namespace GTweak.View
         private void CheckBox_Click(object sender, RoutedEventArgs e)
         {
             CheckBox checkBox = (CheckBox)sender;
-
-            JsonConfigManager.Write(JsonConfigManager.Section.Interface, checkBox.Uid, checkBox.IsChecked);
-
-            _intfTweaks.Apply(checkBox.Uid, checkBox.IsChecked == false);
-
-            _shellType = checkBox.Uid.GetPostAction(typeof(InterfaceTweaks.Checkbox)).Shell;
+            if (checkBox.IsChecked is bool isChecked)
+            {
+                JsonConfigManager.Write(JsonConfigManager.Section.Interface, checkBox.Uid, isChecked);
+                _intfTweaks.Apply(checkBox.Uid, isChecked);
+                _shellType = checkBox.Uid.GetPostAction(typeof(InterfaceTweaks.Checkbox)).Shell;
+            }
         }
 
         private void ExpandableBox_Closed(object sender, EventArgs e)
