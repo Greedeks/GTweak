@@ -2,7 +2,7 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
 
     <Style x:Key="CustomComboBoxItemStyle" TargetType="ComboBoxItem" BasedOn="{StaticResource {x:Type ComboBoxItem}}">
-        <Setter Property="Foreground" Value="{StaticResource Brush_Highlighted}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush_Highlighted}"/>
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
         <Setter Property="FocusVisualStyle" Value="{x:Null}" />
         <Setter Property="Focusable" Value="False"/>
@@ -29,11 +29,11 @@
                     </Border>
                     <ControlTemplate.Triggers>
                         <Trigger Property="IsSelected" Value="True">
-                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{StaticResource Brush_ComboBoxBG_Active}"/>
-                            <Setter TargetName="Indicator" Property="Background" Value="{StaticResource Brush_Accent}"/>
+                            <Setter TargetName="BackgroundBorder" Property="Background" Value="{DynamicResource Brush_ComboBoxBG_Active}"/>
+                            <Setter TargetName="Indicator" Property="Background" Value="{DynamicResource Brush_Accent}"/>
                         </Trigger>
                         <Trigger Property="IsMouseOver" Value="True">
-                            <Setter Property="Foreground" Value="{StaticResource Brush_Accent}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource Brush_Accent}"/>
                         </Trigger>
                         <EventTrigger RoutedEvent="Loaded">
                             <BeginStoryboard>
@@ -71,7 +71,7 @@
             <Setter.Value>
                 <ControlTemplate TargetType="ToggleButton">
                     <Grid Background="Transparent">
-                        <Path x:Name="Arrow" Data="M 0,2 L 4,6 L 8,2" Stroke="{StaticResource Brush_Highlighted}" StrokeThickness="1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                        <Path x:Name="Arrow" Data="M 0,2 L 4,6 L 8,2" Stroke="{DynamicResource Brush_Highlighted}" StrokeThickness="1" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
                             <Path.RenderTransform>
                                 <RotateTransform x:Name="Rotate" Angle="0"/>
                             </Path.RenderTransform>
@@ -112,7 +112,7 @@
         <Setter Property="FontFamily" Value="{StaticResource Jura}"/>
         <Setter Property="Width" Value="165"/>
         <Setter Property="Height" Value="28"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Brush_Separator}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush_Separator}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="MaxDropDownHeight" Value="230"/>
         <Setter Property="KeyboardNavigation.TabNavigation" Value="None"/>
@@ -172,7 +172,7 @@
                         <Popup x:Name="Popup" IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" VerticalOffset="2" AllowsTransparency="True" Focusable="False" PopupAnimation="Fade">
                             <Border x:Name="PopupBorder" 
                                 Width="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" 
-                                Background="{StaticResource Brush_Background_ComboBox}" 
+                                Background="{DynamicResource Brush_Background_ComboBox}"
                                 BorderBrush="{TemplateBinding BorderBrush}" 
                                 BorderThickness="{TemplateBinding BorderThickness}" 
                                 CornerRadius="5" 

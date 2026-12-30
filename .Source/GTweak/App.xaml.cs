@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Windows;
 using System.Windows.Threading;
@@ -40,7 +39,6 @@ namespace GTweak
             }
 
             GlobalOptions.ConfigureApp();
-            ApplicationThemeManager.Apply(string.Equals(GlobalOptions.Theme, GlobalOptions.AvailableThemes.First(), StringComparison.OrdinalIgnoreCase) ? ApplicationTheme.Dark : ApplicationTheme.Light);
 
             RunGuard.CheckingSingleInstance();
             await RunGuard.CheckingSystemRequirements();
@@ -77,7 +75,7 @@ namespace GTweak
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
 
-        private static Uri GetResourceUri(string folder, bool isTheme = false) => isTheme ? new Uri($"Styles/Themes/{folder}/Colors.xaml", UriKind.Relative) : new Uri($"Languages/{folder}/Localize.xaml", UriKind.Relative);
+        private static Uri GetResourceUri(string folder, bool isTheme = false) => isTheme ? new Uri($"/GTweak;component/Styles/Themes/{folder}/Colors.xaml", UriKind.Relative) : new Uri($"Languages/{folder}/Localize.xaml", UriKind.Relative);
 
         internal static string Language
         {
@@ -116,22 +114,23 @@ namespace GTweak
         {
             set
             {
-                value ??= GlobalOptions.AvailableThemes.First();
-
-                ResourceDictionary dictionary = new ResourceDictionary
+                bool light = string.Equals(value, "Light", StringComparison.OrdinalIgnoreCase);
+                var palette = new ResourceDictionary
                 {
-                    Source = GetResourceUri(char.ToUpper(value[0], CultureInfo.InvariantCulture) + value.Substring(1).ToLower(CultureInfo.InvariantCulture), true)
+                    Source = GetResourceUri(light ? "Light" : "Dark", true)
                 };
-
-                List<ResourceDictionary> oldDictionaries = Current.Resources.MergedDictionaries.Where(d => d.Source != null && d.Source.OriginalString.StartsWith("Styles/Themes/")).ToList();
-
-                Current.Resources.MergedDictionaries.Add(dictionary);
-
-                foreach (ResourceDictionary oldDictionary in oldDictionaries)
+                var dictionaries = Current.Resources.MergedDictionaries;
+                ResourceDictionary previous = dictionaries.FirstOrDefault(d => d.Source?.OriginalString.Contains("Styles/Themes/") == true);
+                if (previous == null)
                 {
-                    Current.Resources.MergedDictionaries.Remove(oldDictionary);
+                    dictionaries.Add(palette);
+                }
+                else
+                {
+                    dictionaries[dictionaries.IndexOf(previous)] = palette;
                 }
 
+                ApplicationThemeManager.Apply(light ? ApplicationTheme.Light : ApplicationTheme.Dark);
                 ThemeChanged?.Invoke(default, EventArgs.Empty);
             }
         }

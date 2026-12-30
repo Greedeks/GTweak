@@ -11,7 +11,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
-                    <Border SnapsToDevicePixels="True" Background="{StaticResource Brush_Accent}" BorderThickness="1" BorderBrush="{StaticResource Brush_Accent}" Height="5" CornerRadius="1,0,0,1"/>
+                    <Border SnapsToDevicePixels="True" Background="{DynamicResource Brush_Accent}" BorderThickness="1" BorderBrush="{DynamicResource Brush_Accent}" Height="5" CornerRadius="1,0,0,1"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -27,7 +27,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="RepeatButton">
-                    <Border SnapsToDevicePixels="True" Background="{StaticResource Brush_Background_Slider}" BorderThickness="1" BorderBrush="{StaticResource Brush_Background_Slider}" Height="5" CornerRadius="0,1,1,0"/>
+                    <Border SnapsToDevicePixels="True" Background="{DynamicResource Brush_Background_Slider}" BorderThickness="1" BorderBrush="{DynamicResource Brush_Background_Slider}" Height="5" CornerRadius="0,1,1,0"/>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
@@ -44,7 +44,7 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Thumb">
-                    <Border x:Name="Switch" Height="14" Width="14" Background="{StaticResource Brush_Accent}" CornerRadius="10" BorderBrush="{StaticResource Brush_BorderDot_Slider}" BorderThickness="2">
+                    <Border x:Name="Switch" Height="14" Width="14" Background="{DynamicResource Brush_Accent}" CornerRadius="10" BorderBrush="{DynamicResource Brush_BorderDot_Slider}" BorderThickness="2">
                         <Border.CacheMode>
                             <BitmapCache RenderAtScale="2"/>
                         </Border.CacheMode>

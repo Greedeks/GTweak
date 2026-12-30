@@ -3,9 +3,9 @@
 
     <Style TargetType="{x:Type ToolTip}">
         <Setter Property="FontFamily" Value="{StaticResource Jura}"/>
-        <Setter Property="Background" Value="{StaticResource Brush_Background_ComboBox}"/>
-        <Setter Property="Foreground" Value="{StaticResource Brush_Highlighted}"/>
-        <Setter Property="BorderBrush" Value="{StaticResource Brush_Separator}"/>
+        <Setter Property="Background" Value="{DynamicResource Brush_Background_ComboBox}"/>
+        <Setter Property="Foreground" Value="{DynamicResource Brush_Highlighted}"/>
+        <Setter Property="BorderBrush" Value="{DynamicResource Brush_Separator}"/>
         <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Padding" Value="8,5"/>
         <Setter Property="FontSize" Value="13"/>

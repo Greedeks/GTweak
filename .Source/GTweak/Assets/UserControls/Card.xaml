@@ -8,13 +8,13 @@
              d:Height="auto" d:Width="auto" IsTabStop="False" Focusable="False" KeyboardNavigation.TabNavigation="None"
              SnapsToDevicePixels="True" UseLayoutRounding="True">
     <Grid HorizontalAlignment="Stretch">
-        <Border CornerRadius="8" Opacity="0.5" Background="{StaticResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+        <Border CornerRadius="8" Opacity="0.5" Background="{DynamicResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
             <Border.RenderTransform>
                 <TranslateTransform X="3" Y="6" />
             </Border.RenderTransform>
         </Border>
 
-        <Border x:Name="CardBody" BorderBrush="{StaticResource Brush_Separator}" BorderThickness="1" Background="{StaticResource Brush_Background_Card}" CornerRadius="8" Padding="15,12" HorizontalAlignment="Stretch" VerticalAlignment="Top" SnapsToDevicePixels="True">
+        <Border x:Name="CardBody" BorderBrush="{DynamicResource Brush_Separator}" BorderThickness="1" Background="{DynamicResource Brush_Background_Card}" CornerRadius="8" Padding="15,12" HorizontalAlignment="Stretch" VerticalAlignment="Top" SnapsToDevicePixels="True">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
@@ -30,8 +30,8 @@
                     <Image x:Name="CardIcon" Grid.Column="0" Height="32" Width="32" VerticalAlignment="Center" Margin="0,0,12,0"/>
 
                     <StackPanel Grid.Column="1" VerticalAlignment="Top">
-                        <TextBlock x:Name="CardTitle" Style="{StaticResource TextDefault}" FontSize="16" Foreground="{StaticResource Brush_Accent}" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                        <TextBlock x:Name="CardText" Style="{StaticResource TextDefault}" FontSize="14" Foreground="{StaticResource Brush_Highlighted}" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="CardTitle" Style="{StaticResource TextDefault}" FontSize="16" Foreground="{DynamicResource Brush_Accent}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                        <TextBlock x:Name="CardText" Style="{StaticResource TextDefault}" FontSize="14" Foreground="{DynamicResource Brush_Highlighted}" TextWrapping="Wrap"/>
                     </StackPanel>
                 </Grid>
 

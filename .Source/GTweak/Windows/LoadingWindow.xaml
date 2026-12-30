@@ -75,7 +75,7 @@
                 </Grid.RowDefinitions>
 
                 <StackPanel Grid.Row="0" VerticalAlignment="Bottom" HorizontalAlignment="Left">
-                    <TextBlock x:Name="TextTittle" Foreground="{StaticResource Brush_Inactive}" FontFamily="{StaticResource Jura}" FontSize="9pt" HorizontalAlignment="Left" TextAlignment="Left" FontStretch="Medium">
+                    <TextBlock x:Name="TextTittle" Foreground="{DynamicResource Brush_Inactive}" FontFamily="{StaticResource Jura}" FontSize="9pt" HorizontalAlignment="Left" TextAlignment="Left" FontStretch="Medium">
                         <Run Text="{DynamicResource title_load}" /><Run x:Name="DotRun" Text="" />
                         <TextBlock.Triggers>
                             <EventTrigger RoutedEvent="FrameworkElement.Loaded">
@@ -95,7 +95,7 @@
                 </StackPanel>
 
                 <StackPanel Grid.Row="1" VerticalAlignment="Top" HorizontalAlignment="Left">
-                    <TextBlock x:Name="StatusLoading" Margin="0,5,0,0" FontSize="9pt" Text="{DynamicResource step1_load}" Foreground="{StaticResource Brush_TextBlock_Inactivity}"  FontFamily="{StaticResource Jura}" TextAlignment="Left" FontStretch="Medium" TextWrapping="Wrap" MaxWidth="195" />
+                    <TextBlock x:Name="StatusLoading" Margin="0,5,0,0" FontSize="9pt" Text="{DynamicResource step1_load}" Foreground="{DynamicResource Brush_TextBlock_Inactivity}"  FontFamily="{StaticResource Jura}" TextAlignment="Left" FontStretch="Medium" TextWrapping="Wrap" MaxWidth="195" />
                 </StackPanel>
             </Grid>
         </Grid>
@@ -111,12 +111,12 @@
                     <Setter Property="Height" Value="6"/>
                     <Setter Property="Margin" Value="2"/>
                     <Setter Property="StrokeThickness" Value="1"/>
-                    <Setter Property="Stroke" Value="{StaticResource Brush_Separator}"/>
+                    <Setter Property="Stroke" Value="{DynamicResource Brush_Separator}"/>
                     <Setter Property="Fill" Value="Transparent"/>
                     <Setter Property="SnapsToDevicePixels" Value="True"/>
                     <Setter Property="Effect">
                         <Setter.Value>
-                            <DropShadowEffect x:Name="IndicatorShadow" BlurRadius="15" ShadowDepth="0" Opacity="0" Color="{StaticResource Color_Shadow}" />
+                            <DropShadowEffect x:Name="IndicatorShadow" BlurRadius="15" ShadowDepth="0" Opacity="0" Color="{DynamicResource Color_Shadow}" />
                         </Setter.Value>
                     </Setter>
                 </Style>
@@ -132,7 +132,7 @@
                         <Storyboard Timeline.DesiredFrameRate="120" RepeatBehavior="Forever" Duration="0:0:1.8">
 
                             <ColorAnimationUsingKeyFrames Storyboard.TargetName="Indicator1" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)">
-                                <DiscreteColorKeyFrame KeyTime="0:0:0" Value="{StaticResource Color_Accent}"/>
+                                <DiscreteColorKeyFrame KeyTime="0:0:0" Value="{DynamicResource Color_Accent}"/>
                                 <DiscreteColorKeyFrame KeyTime="0:0:0.6" Value="Transparent"/>
                             </ColorAnimationUsingKeyFrames>
                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Indicator1" Storyboard.TargetProperty="Effect.Opacity">
@@ -141,7 +141,7 @@
                             </DoubleAnimationUsingKeyFrames>
 
                             <ColorAnimationUsingKeyFrames Storyboard.TargetName="Indicator2" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)">
-                                <DiscreteColorKeyFrame KeyTime="0:0:0.6" Value="{StaticResource Color_Accent}"/>
+                                <DiscreteColorKeyFrame KeyTime="0:0:0.6" Value="{DynamicResource Color_Accent}"/>
                                 <DiscreteColorKeyFrame KeyTime="0:0:1.2" Value="Transparent"/>
                             </ColorAnimationUsingKeyFrames>
                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Indicator2" Storyboard.TargetProperty="Effect.Opacity">
@@ -150,7 +150,7 @@
                             </DoubleAnimationUsingKeyFrames>
 
                             <ColorAnimationUsingKeyFrames Storyboard.TargetName="Indicator3" Storyboard.TargetProperty="(Shape.Fill).(SolidColorBrush.Color)">
-                                <DiscreteColorKeyFrame KeyTime="0:0:1.2" Value="{StaticResource Color_Accent}"/>
+                                <DiscreteColorKeyFrame KeyTime="0:0:1.2" Value="{DynamicResource Color_Accent}"/>
                                 <DiscreteColorKeyFrame KeyTime="0:0:1.8" Value="Transparent"/>
                             </ColorAnimationUsingKeyFrames>
                             <DoubleAnimationUsingKeyFrames Storyboard.TargetName="Indicator3" Storyboard.TargetProperty="Effect.Opacity">

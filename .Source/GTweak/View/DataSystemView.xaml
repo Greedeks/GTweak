@@ -27,7 +27,7 @@
         </Grid.RowDefinitions>
 
         <Popup x:Name="PopupCopy" AllowsTransparency="True" Placement="Mouse" HorizontalOffset="20">
-            <Border x:Name="CopyTextToastBody" Opacity="0" Background="{StaticResource Brush_Background_ComboBox}" BorderBrush="{StaticResource Brush_Separator}" BorderThickness="1" CornerRadius="5" Padding="5" Margin="5" HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="1">
+            <Border x:Name="CopyTextToastBody" Opacity="0" Background="{DynamicResource Brush_Background_ComboBox}" BorderBrush="{DynamicResource Brush_Separator}" BorderThickness="1" CornerRadius="5" Padding="5" Margin="5" HorizontalAlignment="Center" VerticalAlignment="Center" Panel.ZIndex="1">
                 <Border.LayoutTransform>
                     <ScaleTransform ScaleX="0.85" ScaleY="0.85"/>
                 </Border.LayoutTransform>
@@ -37,7 +37,7 @@
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="5" Opacity="0.3" ShadowDepth="2"/>
                 </Border.Effect>
-                <Label Content="{DynamicResource text_copy_sysinfo}" Foreground="{StaticResource Brush_Highlighted}" FontFamily="{StaticResource Jura}" FontSize="12" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
+                <Label Content="{DynamicResource text_copy_sysinfo}" Foreground="{DynamicResource Brush_Highlighted}" FontFamily="{StaticResource Jura}" FontSize="12" HorizontalContentAlignment="Center" VerticalContentAlignment="Center">
                     <Label.CacheMode>
                         <BitmapCache RenderAtScale="2" EnableClearType="True"/>
                     </Label.CacheMode>
@@ -49,13 +49,13 @@
         </Popup>
 
         <Grid Grid.Row="0" Margin="10,10,10,0">
-            <Border CornerRadius="8" Opacity="0.5" Background="{StaticResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+            <Border CornerRadius="8" Opacity="0.5" Background="{DynamicResource Brush_ShadowOverlay}" IsHitTestVisible="False" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
                 <Border.RenderTransform>
                     <TranslateTransform X="3" Y="6" />
                 </Border.RenderTransform>
             </Border>
 
-            <Border x:Name="CardBody" BorderBrush="{StaticResource Brush_Separator}" BorderThickness="1" Background="{StaticResource Brush_Background_Card}" CornerRadius="8" Padding="15,12" HorizontalAlignment="Stretch" VerticalAlignment="Top" SnapsToDevicePixels="True">
+            <Border x:Name="CardBody" BorderBrush="{DynamicResource Brush_Separator}" BorderThickness="1" Background="{DynamicResource Brush_Background_Card}" CornerRadius="8" Padding="15,12" HorizontalAlignment="Stretch" VerticalAlignment="Top" SnapsToDevicePixels="True">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -79,7 +79,7 @@
                                 <ImageBrush ImageSource="{StaticResource Icon_LogoWin}" Stretch="Uniform"/>
                             </Border.OpacityMask>
                             <Border.Effect>
-                                <DropShadowEffect Opacity="{StaticResource DataElement_Opacity}" BlurRadius="8" ShadowDepth="4"/>
+                                <DropShadowEffect Opacity="{DynamicResource DataElement_Opacity}" BlurRadius="8" ShadowDepth="4"/>
                             </Border.Effect>
                         </Border>
 
@@ -90,11 +90,11 @@
                             </Grid.RowDefinitions>
 
                             <TextBlock Grid.Row="0" Style="{StaticResource TextDefault}" FontSize="14pt" TextWrapping="Wrap">
-                                <Run Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [OSName].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/><LineBreak/>
-                                <Run Foreground="{StaticResource Brush_Inactive}" Text="{Binding [OSVersion].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
+                                <Run Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [OSName].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/><LineBreak/>
+                                <Run Foreground="{DynamicResource Brush_Inactive}" Text="{Binding [OSVersion].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
                             </TextBlock>
 
-                            <TextBlock Grid.Row="1" FontFamily="{StaticResource Jura}" FontSize="13" Foreground="{StaticResource Brush_TextBlock_Inactivity}" Margin="0,3,0,0" TextWrapping="Wrap">
+                            <TextBlock Grid.Row="1" FontFamily="{StaticResource Jura}" FontSize="13" Foreground="{DynamicResource Brush_TextBlock_Inactivity}" Margin="0,3,0,0" TextWrapping="Wrap">
                                 <Run Text="{DynamicResource label_proc_sysinfo}"/>
                                     <InlineUIContainer>
                                         <TextBlock anim:NumberAnimation.Value="{Binding [Processes].Data}" Text="0" Margin="0,0.5,0,0" FontFamily="{StaticResource Play}" Typography.NumeralAlignment="Tabular" Typography.NumeralStyle="Lining" FontSize="12.5"/>
@@ -112,33 +112,33 @@
 
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center" Margin="0,0,10,0">
                             <Grid Width="60" Height="60">
-                                <Ellipse Stroke="{StaticResource Brush_Separator}" StrokeThickness="3" Width="60" Height="60" Opacity="{StaticResource DataElement_Opacity}"/>
-                                <ui:Arc b:ArcAnimationBehavior.AnimatedAngle="{Binding [CPUAngle].Data, Converter={StaticResource UsageToAngle}}" x:Name="CPULoad" Width="60" Height="60" Stroke="{StaticResource Brush_Accent_B}" StrokeThickness="3" VerticalAlignment="Center" HorizontalAlignment="Center" EndAngle="0"/>
-                                <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource TextDefault}" FontSize="12" Foreground="{StaticResource Brush_Inactive}">
+                                <Ellipse Stroke="{DynamicResource Brush_Separator}" StrokeThickness="3" Width="60" Height="60" Opacity="{DynamicResource DataElement_Opacity}"/>
+                                <ui:Arc b:ArcAnimationBehavior.AnimatedAngle="{Binding [CPUAngle].Data, Converter={StaticResource UsageToAngle}}" x:Name="CPULoad" Width="60" Height="60" Stroke="{DynamicResource Brush_Accent_B}" StrokeThickness="3" VerticalAlignment="Center" HorizontalAlignment="Center" EndAngle="0"/>
+                                <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource TextDefault}" FontSize="12" Foreground="{DynamicResource Brush_Inactive}">
                                     <InlineUIContainer>
-                                        <TextBlock Style="{StaticResource TextDefault}" FontSize="12" Foreground="{StaticResource Brush_Inactive}" anim:NumberAnimation.Value="{Binding ElementName=CPULoad, Path=EndAngle, Converter={StaticResource AngleToPercent}, FallbackValue=0}"/>
+                                        <TextBlock Style="{StaticResource TextDefault}" FontSize="12" Foreground="{DynamicResource Brush_Inactive}" anim:NumberAnimation.Value="{Binding ElementName=CPULoad, Path=EndAngle, Converter={StaticResource AngleToPercent}, FallbackValue=0}"/>
                                     </InlineUIContainer><Run Text="%"/>
                                 </TextBlock>
                             </Grid>
                             
-                            <Border Background="{StaticResource Brush_Background_Labels_B}" CornerRadius="5" Padding="8,2" Margin="0,4,0,0" HorizontalAlignment="Center">
-                                <TextBlock Text="CPU" Foreground="{StaticResource Brush_Accent_B}" Style="{StaticResource TextDefault}" FontSize="13"/>
+                            <Border Background="{DynamicResource Brush_Background_Labels_B}" CornerRadius="5" Padding="8,2" Margin="0,4,0,0" HorizontalAlignment="Center">
+                                <TextBlock Text="CPU" Foreground="{DynamicResource Brush_Accent_B}" Style="{StaticResource TextDefault}" FontSize="13"/>
                             </Border>
                         </StackPanel>
 
                         <StackPanel Orientation="Vertical" HorizontalAlignment="Center">
                             <Grid Width="60" Height="60">
-                                <Ellipse Stroke="{StaticResource Brush_Separator}" StrokeThickness="3" Width="60" Height="60" Opacity="{StaticResource DataElement_Opacity}"/>
-                                <ui:Arc b:ArcAnimationBehavior.AnimatedAngle="{Binding [RAMAngle].Data, Converter={StaticResource UsageToAngle}}" x:Name="RAMLoad" Width="60" Height="60" Stroke="{StaticResource Brush_Accent}" StrokeThickness="3" VerticalAlignment="Center" HorizontalAlignment="Center" EndAngle="0"/>
-                                <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource TextDefault}" FontSize="12" Foreground="{StaticResource Brush_Inactive}">
+                                <Ellipse Stroke="{DynamicResource Brush_Separator}" StrokeThickness="3" Width="60" Height="60" Opacity="{DynamicResource DataElement_Opacity}"/>
+                                <ui:Arc b:ArcAnimationBehavior.AnimatedAngle="{Binding [RAMAngle].Data, Converter={StaticResource UsageToAngle}}" x:Name="RAMLoad" Width="60" Height="60" Stroke="{DynamicResource Brush_Accent}" StrokeThickness="3" VerticalAlignment="Center" HorizontalAlignment="Center" EndAngle="0"/>
+                                <TextBlock VerticalAlignment="Center" HorizontalAlignment="Center" Style="{StaticResource TextDefault}" FontSize="12" Foreground="{DynamicResource Brush_Inactive}">
                                     <InlineUIContainer>
-                                        <TextBlock Style="{StaticResource TextDefault}" FontSize="12" Foreground="{StaticResource Brush_Inactive}" anim:NumberAnimation.Value="{Binding ElementName=RAMLoad, Path=EndAngle, Converter={StaticResource AngleToPercent}, FallbackValue=0}"/>
+                                        <TextBlock Style="{StaticResource TextDefault}" FontSize="12" Foreground="{DynamicResource Brush_Inactive}" anim:NumberAnimation.Value="{Binding ElementName=RAMLoad, Path=EndAngle, Converter={StaticResource AngleToPercent}, FallbackValue=0}"/>
                                     </InlineUIContainer><Run Text="%"/>
                                 </TextBlock>
                             </Grid>
                             
-                            <Border Background="{StaticResource Brush_Background_Labels}" CornerRadius="5" Padding="8,2" Margin="0,4,0,0" HorizontalAlignment="Center">
-                                <TextBlock Text="RAM" Foreground="{StaticResource Brush_Accent}" Style="{StaticResource TextDefault}" FontSize="13"/>
+                            <Border Background="{DynamicResource Brush_Background_Labels}" CornerRadius="5" Padding="8,2" Margin="0,4,0,0" HorizontalAlignment="Center">
+                                <TextBlock Text="RAM" Foreground="{DynamicResource Brush_Accent}" Style="{StaticResource TextDefault}" FontSize="13"/>
                             </Border>
                         </StackPanel>
 
@@ -168,8 +168,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_version_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [Bios].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_version_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [Bios].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <Grid Margin="0,2,0,2">
@@ -178,8 +178,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_serial_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [BiosSerial].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_serial_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [BiosSerial].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
                                     </Grid>
 
                                     <Grid Margin="0,2,0,0">
@@ -188,14 +188,14 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_mode_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_mode_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                         <Border Grid.Column="2" Padding="8,2" CornerRadius="5">
                                             <Border.Style>
                                                 <Style TargetType="Border">
-                                                    <Setter Property="Background" Value="{StaticResource Brush_Background_Labels}"/>
+                                                    <Setter Property="Background" Value="{DynamicResource Brush_Background_Labels}"/>
                                                     <Style.Triggers>
                                                         <DataTrigger Binding="{Binding [Mode].Data}" Value="Legacy Boot">
-                                                            <Setter Property="Background" Value="{StaticResource Brush_Background_Labels_B}"/>
+                                                            <Setter Property="Background" Value="{DynamicResource Brush_Background_Labels_B}"/>
                                                         </DataTrigger>
                                                     </Style.Triggers>
                                                 </Style>
@@ -203,10 +203,10 @@
                                             <TextBlock>
                                                 <TextBlock.Style>
                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource TextDefault}">
-                                                        <Setter Property="Foreground" Value="{StaticResource Brush_Accent}"/>
+                                                        <Setter Property="Foreground" Value="{DynamicResource Brush_Accent}"/>
                                                         <Style.Triggers>
                                                             <DataTrigger Binding="{Binding [Mode].Data}" Value="Legacy Boot">
-                                                                <Setter Property="Foreground" Value="{StaticResource Brush_Accent_B}"/>
+                                                                <Setter Property="Foreground" Value="{DynamicResource Brush_Accent_B}"/>
                                                             </DataTrigger>
                                                         </Style.Triggers>
                                                     </Style>
@@ -233,8 +233,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [Motherboard].Data}" IsEnabled="{Binding [Motherboard].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [Motherboard].Data}" IsEnabled="{Binding [Motherboard].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <Grid Margin="0,2,0,2">
@@ -243,8 +243,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_version_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [MotherboardVersion].Data}" IsEnabled="{Binding [MotherboardVersion].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_version_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [MotherboardVersion].Data}" IsEnabled="{Binding [MotherboardVersion].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <Grid Margin="0,2,0,2">
@@ -253,8 +253,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_serial_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [MotherboardSerial].Data}" IsEnabled="{Binding [MotherboardSerial].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_serial_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [MotherboardSerial].Data}" IsEnabled="{Binding [MotherboardSerial].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <Grid Margin="0,2,0,0">
@@ -263,8 +263,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_chipset_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [Chipset].Data}" IsEnabled="{Binding [Chipset].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_chipset_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [Chipset].Data}" IsEnabled="{Binding [Chipset].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
                                 </StackPanel>
                             </uc:InfoCard.CardContent>
@@ -284,8 +284,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [Processor].Data}" IsEnabled="{Binding [Processor].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [Processor].Data}" IsEnabled="{Binding [Processor].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <Grid Margin="0,2,0,2">
@@ -294,14 +294,14 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                                        <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
                                             <Run Text="{DynamicResource label_cores_sysinfo}"/>
                                             <Run Text=" / "/>
                                             <Run Text="{DynamicResource label_threads_sysinfo}"/>
                                         </TextBlock>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}">
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}">
                                             <Run Text="{Binding [Cores].Data}"/>
-                                            <Run Text=" / " Foreground="{StaticResource Brush_Inactive}"/>
+                                            <Run Text=" / " Foreground="{DynamicResource Brush_Inactive}"/>
                                             <Run Text="{Binding [Threads].Data}"/>
                                         </TextBlock>
                                     </Grid>
@@ -312,8 +312,8 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_freq_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding [Frequency].Data}" IsEnabled="{Binding [Frequency].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_freq_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding [Frequency].Data}" IsEnabled="{Binding [Frequency].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
                                 </StackPanel>
                             </uc:InfoCard.CardContent>
@@ -333,15 +333,15 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Text="{DynamicResource label_capacity_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Text="{DynamicResource label_capacity_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <ItemsControl ItemsSource="{Binding [Graphics].Items}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel>
-                                                    <Border Height="1" Background="{StaticResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
+                                                    <Border Height="1" Background="{DynamicResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Visible"/>
@@ -359,15 +359,15 @@
                                                             <ColumnDefinition Width="20"/>
                                                             <ColumnDefinition Width="Auto"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[1]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
+                                                        <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[1]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
                                                     </Grid>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
 
-                                    <Border Background="{StaticResource Brush_Separator}" Height="1.2" CornerRadius="10" Margin="0,10,0,10"/>
+                                    <Border Background="{DynamicResource Brush_Separator}" Height="1.2" CornerRadius="10" Margin="0,10,0,10"/>
 
                                     <Grid Margin="0,2,0,0">
                                         <Grid.ColumnDefinitions>
@@ -375,9 +375,9 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_refreshrate_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}"/>
-                                        <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{StaticResource Brush_Background_Labels_B}">
-                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Accent_B}" Text="{Binding [RefreshRate].Data}" IsEnabled="{Binding [RefreshRate].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_refreshrate_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}"/>
+                                        <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{DynamicResource Brush_Background_Labels_B}">
+                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Accent_B}" Text="{Binding [RefreshRate].Data}" IsEnabled="{Binding [RefreshRate].IsEnabled}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -400,16 +400,16 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="RamCapacityColumn"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Text="{DynamicResource label_freq_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="4" Text="{DynamicResource label_capacity_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Text="{DynamicResource label_freq_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="4" Text="{DynamicResource label_capacity_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <ItemsControl ItemsSource="{Binding [Memory].Items}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel>
-                                                    <Border Height="1" Background="{StaticResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
+                                                    <Border Height="1" Background="{DynamicResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Visible"/>
@@ -429,16 +429,16 @@
                                                             <ColumnDefinition Width="20"/>
                                                             <ColumnDefinition Width="Auto" SharedSizeGroup="RamCapacityColumn"/>
                                                         </Grid.ColumnDefinitions>
-                                                        <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[1]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" TextWrapping="NoWrap"/>
-                                                        <TextBlock Grid.Column="4" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[2]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" TextWrapping="NoWrap"/>
+                                                        <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                        <TextBlock Grid.Column="2" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[1]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" TextWrapping="NoWrap"/>
+                                                        <TextBlock Grid.Column="4" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[2]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" HorizontalAlignment="Right" TextWrapping="NoWrap"/>
                                                     </Grid>
                                                 </StackPanel>
                                             </DataTemplate>
                                         </ItemsControl.ItemTemplate>
                                     </ItemsControl>
 
-                                    <Border Background="{StaticResource Brush_Separator}" Height="1.2" CornerRadius="10" Margin="0,10,0,10"/>
+                                    <Border Background="{DynamicResource Brush_Separator}" Height="1.2" CornerRadius="10" Margin="0,10,0,10"/>
 
                                     <Grid Margin="0,2,0,0">
                                         <Grid.ColumnDefinitions>
@@ -446,9 +446,9 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_mtype_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{StaticResource Brush_Background_Labels}" HorizontalAlignment="Left">
-                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Accent}" Text="{Binding [Type].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_mtype_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{DynamicResource Brush_Background_Labels}" HorizontalAlignment="Left">
+                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Accent}" Text="{Binding [Type].Data}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand"/>
                                         </Border>
                                     </Grid>
                                 </StackPanel>
@@ -472,15 +472,15 @@
                                             <ColumnDefinition Width="20"/>
                                             <ColumnDefinition Width="Auto" SharedSizeGroup="StorageTypeColumn"/>
                                         </Grid.ColumnDefinitions>
-                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                        <TextBlock Grid.Column="2" Text="{DynamicResource label_itype_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="0" Text="{DynamicResource label_name_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                        <TextBlock Grid.Column="2" Text="{DynamicResource label_itype_sysinfo}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" HorizontalAlignment="Right" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                     </Grid>
 
                                     <ItemsControl ItemsSource="{Binding [Storage].Items}">
                                         <ItemsControl.ItemTemplate>
                                             <DataTemplate>
                                                 <StackPanel Margin="0,2,0,4">
-                                                    <Border Height="1" Background="{StaticResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,8">
+                                                    <Border Height="1" Background="{DynamicResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,8">
                                                         <Border.Style>
                                                             <Style TargetType="Border">
                                                                 <Setter Property="Visibility" Value="Visible"/>
@@ -504,8 +504,8 @@
                                                                 <ColumnDefinition Width="*"/>
                                                                 <ColumnDefinition Width="Auto"/>
                                                             </Grid.ColumnDefinitions>
-                                                            <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,0,2,0"/>
-                                                            <TextBlock Grid.Column="1" Foreground="{StaticResource Brush_Accent_B}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
+                                                            <TextBlock Grid.Column="0" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap" Margin="0,0,2,0"/>
+                                                            <TextBlock Grid.Column="1" Foreground="{DynamicResource Brush_Accent_B}" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap">
                                                                 <TextBlock.Style>
                                                                     <Style TargetType="TextBlock" BasedOn="{StaticResource TextDefault}">
                                                                         <Setter Property="Text" Value="{Binding DataItems[1], StringFormat=' ({0})'}"/>
@@ -522,8 +522,8 @@
                                                                 </TextBlock.Style>
                                                             </TextBlock>
                                                         </Grid>
-                                                        <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{StaticResource Brush_Background_Labels}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Accent}" Text="{Binding DataItems[2]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                        <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{DynamicResource Brush_Background_Labels}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Accent}" Text="{Binding DataItems[2]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                                         </Border>
                                                     </Grid>
 
@@ -541,8 +541,8 @@
                                                                 </Style.Triggers>
                                                             </Style>
                                                         </Grid.Style>
-                                                        <Border CornerRadius="2" Background="{StaticResource Brush_Separator}"/>
-                                                        <Border CornerRadius="2" Background="{StaticResource Brush_Accent}" HorizontalAlignment="Left">
+                                                        <Border CornerRadius="2" Background="{DynamicResource Brush_Separator}"/>
+                                                        <Border CornerRadius="2" Background="{DynamicResource Brush_Accent}" HorizontalAlignment="Left">
                                                             <Border.Width>
                                                                 <MultiBinding Converter="{StaticResource PercentToWidth}">
                                                                     <Binding Path="DataItems[3]"/>
@@ -567,8 +567,8 @@
                                                                     </Style.Triggers>
                                                                 </Style>
                                                             </StackPanel.Style>
-                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" Text="{DynamicResource label_storage_used_sysinfo}" FontSize="13" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
-                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[5]}" Margin="4,0,0,0" FontSize="13" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" Text="{DynamicResource label_storage_used_sysinfo}" FontSize="13" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[5]}" Margin="4,0,0,0" FontSize="13" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                                         </StackPanel>
 
                                                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
@@ -585,8 +585,8 @@
                                                                     </Style.Triggers>
                                                                 </Style>
                                                             </StackPanel.Style>
-                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" Text="{DynamicResource label_storage_free_sysinfo}" FontSize="13"/>
-                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[4]}" Margin="4,0,0,0" FontSize="13"/>
+                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" Text="{DynamicResource label_storage_free_sysinfo}" FontSize="13"/>
+                                                            <TextBlock Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[4]}" Margin="4,0,0,0" FontSize="13"/>
                                                         </StackPanel>
                                                     </Grid>
                                                 </StackPanel>
@@ -608,7 +608,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Vertical">
-                                                <Border Height="1" Background="{StaticResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
+                                                <Border Height="1" Background="{DynamicResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Setter Property="Visibility" Value="Visible"/>
@@ -641,7 +641,7 @@
                                                             </Style>
                                                         </Image.Style>
                                                     </Image>
-                                                    <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                                 </Grid>
                                             </StackPanel>
                                         </DataTemplate>
@@ -661,7 +661,7 @@
                                     <ItemsControl.ItemTemplate>
                                         <DataTemplate>
                                             <StackPanel Orientation="Vertical">
-                                                <Border Height="1" Background="{StaticResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
+                                                <Border Height="1" Background="{DynamicResource Brush_Separator}" Opacity="0.4" Margin="0,4,0,4">
                                                     <Border.Style>
                                                         <Style TargetType="Border">
                                                             <Setter Property="Visibility" Value="Visible"/>
@@ -681,11 +681,11 @@
                                                     <Ellipse Grid.Column="0" Width="8" Height="8" Margin="0,0,8,0" VerticalAlignment="Center">
                                                         <Ellipse.Style>
                                                             <Style TargetType="Ellipse">
-                                                                <Setter Property="Fill" Value="{StaticResource Brush_Accent}"/>
+                                                                <Setter Property="Fill" Value="{DynamicResource Brush_Accent}"/>
                                                                 <Setter Property="Visibility" Value="Visible"/>
                                                                 <Style.Triggers>
                                                                     <DataTrigger Binding="{Binding DataItems[1]}" Value="0">
-                                                                        <Setter Property="Fill" Value="{StaticResource Brush_Accent_Y}"/>
+                                                                        <Setter Property="Fill" Value="{DynamicResource Brush_Accent_Y}"/>
                                                                     </DataTrigger>
                                                                     <DataTrigger Binding="{Binding DataItems[1], FallbackValue='Hide', TargetNullValue='Hide'}" Value="Hide">
                                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -694,7 +694,7 @@
                                                             </Style>
                                                         </Ellipse.Style>
                                                     </Ellipse>
-                                                    <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
+                                                    <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" Text="{Binding DataItems[0]}" PreviewMouseDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>
                                                 </Grid>
                                             </StackPanel>
                                         </DataTemplate>
@@ -719,17 +719,17 @@
                                         <ColumnDefinition Width="Auto"/>
                                     </Grid.ColumnDefinitions>
 
-                                    <TextBlock Grid.Column="0" Text="{Binding [IpAddress].Data}" IsEnabled="{Binding [IpAddress].IsEnabled}" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Highlighted}" VerticalAlignment="Center" PreviewMouseLeftButtonDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" anim:BlurAnimation.TargetRadius="{Binding IpBlurRadius}">
+                                    <TextBlock Grid.Column="0" Text="{Binding [IpAddress].Data}" IsEnabled="{Binding [IpAddress].IsEnabled}" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Highlighted}" VerticalAlignment="Center" PreviewMouseLeftButtonDown="HandleCopyingData_PreviewMouseDown" Cursor="Hand" anim:BlurAnimation.TargetRadius="{Binding IpBlurRadius}">
                                         <TextBlock.Effect>
                                             <BlurEffect Radius="{Binding IpBlurRadius}"/>
                                         </TextBlock.Effect>
                                     </TextBlock>
 
-                                    <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{StaticResource Brush_Background_Labels}" Visibility="{Binding IpSectionVisibility}" VerticalAlignment="Center" anim:BlurAnimation.TargetRadius="{Binding IpBlurRadius}">
+                                    <Border Grid.Column="2" Padding="8,2" CornerRadius="5" Background="{DynamicResource Brush_Background_Labels}" Visibility="{Binding IpSectionVisibility}" VerticalAlignment="Center" anim:BlurAnimation.TargetRadius="{Binding IpBlurRadius}">
                                         <Border.Effect>
                                             <BlurEffect Radius="{Binding IpBlurRadius}"/>
                                         </Border.Effect>
-                                        <TextBlock Style="{StaticResource TextDefault}" FontSize="14" Foreground="{StaticResource Brush_Accent}" Text="{Binding [CountryCode].Data}"/>
+                                        <TextBlock Style="{StaticResource TextDefault}" FontSize="14" Foreground="{DynamicResource Brush_Accent}" Text="{Binding [CountryCode].Data}"/>
                                     </Border>
 
                                     <ToggleButton Grid.Column="4" Width="24" Height="24" Visibility="{Binding IpSectionVisibility}" VerticalAlignment="Center" Style="{StaticResource TglVision}" IsChecked="{Binding EnableIpBlur, Mode=TwoWay}"/>

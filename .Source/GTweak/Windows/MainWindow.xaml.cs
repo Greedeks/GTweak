@@ -101,12 +101,6 @@ namespace GTweak.Windows
                 }, DispatcherPriority.Render);
             }
         }
-
-        private void TglButtonTheme_Click(object sender, RoutedEventArgs e)
-        {
-            Visibility = Visibility.Collapsed;
-            GlobalOptions.SelfReboot();
-        }
         #endregion
 
         #region Navigation & Scrolling

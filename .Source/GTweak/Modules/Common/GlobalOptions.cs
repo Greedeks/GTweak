@@ -97,7 +97,5 @@ namespace GTweak.Modules.Common
             }
             catch (Exception ex) { ErrorLogger.LogDebug(ex); }
         }
-
-        internal static void SelfReboot() => CommandExecutor.RunCommand($@"/c taskkill /f /im ""{CurrentName}"" & timeout /t 1 & start """" ""{CurrentLocation}""");
     }
 }

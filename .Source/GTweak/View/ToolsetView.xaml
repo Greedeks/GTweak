@@ -22,13 +22,13 @@
         </Grid.RowDefinitions>
 
         <Grid Grid.Row="0" Margin="10,5,20,0">
-            <Border Background="{StaticResource Brush_ShadowOverlay}" Opacity="{StaticResource DataElement_Opacity}" IsHitTestVisible="False" CornerRadius="8">
+            <Border Background="{DynamicResource Brush_ShadowOverlay}" Opacity="{DynamicResource DataElement_Opacity}" IsHitTestVisible="False" CornerRadius="8">
                 <Border.RenderTransform>
                     <TranslateTransform X="3" Y="4"/>
                 </Border.RenderTransform>
             </Border>
 
-            <Border Background="{StaticResource Brush_Background_Card}" BorderBrush="{StaticResource Brush_Separator}" BorderThickness="1" CornerRadius="8" Padding="12,6">
+            <Border Background="{DynamicResource Brush_Background_Card}" BorderBrush="{DynamicResource Brush_Separator}" BorderThickness="1" CornerRadius="8" Padding="12,6">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -78,13 +78,13 @@
         </Grid>
 
         <Grid Grid.Row="2" Margin="10,0,20,5">
-            <Border Background="{StaticResource Brush_ShadowOverlay}" Opacity="{StaticResource DataElement_Opacity}" IsHitTestVisible="False" CornerRadius="8">
+            <Border Background="{DynamicResource Brush_ShadowOverlay}" Opacity="{DynamicResource DataElement_Opacity}" IsHitTestVisible="False" CornerRadius="8">
                 <Border.RenderTransform>
                     <TranslateTransform X="3" Y="4"/>
                 </Border.RenderTransform>
             </Border>
 
-            <Border Background="{StaticResource Brush_Background_Card}" BorderBrush="{StaticResource Brush_Separator}" BorderThickness="1" CornerRadius="8" Padding="12,8">
+            <Border Background="{DynamicResource Brush_Background_Card}" BorderBrush="{DynamicResource Brush_Separator}" BorderThickness="1" CornerRadius="8" Padding="12,8">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -98,9 +98,9 @@
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
 
-                        <ui:SymbolIcon Grid.Column="0" Symbol="Folder20" FontSize="15" Foreground="{StaticResource Brush_Inactive}" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <ui:SymbolIcon Grid.Column="0" Symbol="Folder20" FontSize="15" Foreground="{DynamicResource Brush_Inactive}" VerticalAlignment="Center" Margin="0,0,8,0"/>
 
-                        <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{StaticResource Brush_Inactive}" FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0">
+                        <TextBlock Grid.Column="1" Style="{StaticResource TextDefault}" Foreground="{DynamicResource Brush_Inactive}" FontSize="13" VerticalAlignment="Center" Margin="0,0,4,0">
                             <Run Text="{DynamicResource label_download_dir_ts}"/><Run Text=":" />
                         </TextBlock>
 
@@ -110,10 +110,10 @@
                             </TextBlock.InputBindings>
                             <TextBlock.Style>
                                 <Style TargetType="TextBlock" BasedOn="{StaticResource TextDefault}">
-                                    <Setter Property="Foreground" Value="{StaticResource Brush_TextBlock_Inactivity}"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource Brush_TextBlock_Inactivity}"/>
                                     <Style.Triggers>
                                         <Trigger Property="IsMouseOver" Value="True">
-                                            <Setter Property="Foreground" Value="{StaticResource Brush_Highlighted}"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource Brush_Highlighted}"/>
                                             <Setter Property="TextDecorations" Value="Underline"/>
                                         </Trigger>
                                     </Style.Triggers>

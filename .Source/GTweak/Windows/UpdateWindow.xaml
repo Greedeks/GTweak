@@ -11,7 +11,7 @@
         Title="{DynamicResource title_win_update}" Topmost="True"
         SizeToContent="Width" Height="58" MinHeight="58" MaxHeight="58" MinWidth="200" Loaded="Window_Loaded">
 
-    <Grid Background="{StaticResource Brush_Background_NavPanel}" MouseDown="TitleBar_MouseDown">
+    <Grid Background="{DynamicResource Brush_Background_NavPanel}" MouseDown="TitleBar_MouseDown">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="Auto"/>
             <ColumnDefinition Width="Auto"/>
@@ -22,15 +22,15 @@
             <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Column="0" Grid.RowSpan="2" Width="38" Height="38" CornerRadius="8" Background="{StaticResource Brush_Background_Labels}" BorderBrush="{StaticResource Brush_Accent}" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,10,12,10">
-            <ui:SymbolIcon Symbol="CloudArrowDown24" FontSize="20px" Foreground="{StaticResource Brush_Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        <Border Grid.Column="0" Grid.RowSpan="2" Width="38" Height="38" CornerRadius="8" Background="{DynamicResource Brush_Background_Labels}" BorderBrush="{DynamicResource Brush_Accent}" BorderThickness="1" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="12,10,12,10">
+            <ui:SymbolIcon Symbol="CloudArrowDown24" FontSize="20px" Foreground="{DynamicResource Brush_Accent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
         </Border>
 
         <TextBlock Grid.Column="1" Grid.Row="0" VerticalAlignment="Bottom" Margin="0,0,0,3" Style="{StaticResource TextDefault}" FontSize="15px">
-            <Run Text="GTweak" Foreground="{StaticResource Brush_Highlighted}"/> <Run Text="{Binding DownloadVersion}" Foreground="{StaticResource Brush_Accent}"/>
+            <Run Text="GTweak" Foreground="{DynamicResource Brush_Highlighted}"/> <Run Text="{Binding DownloadVersion}" Foreground="{DynamicResource Brush_Accent}"/>
         </TextBlock>
 
-        <TextBlock Grid.Column="2" Grid.Row="0" VerticalAlignment="Bottom" Margin="50,0,12,3" FontSize="13px" Foreground="{StaticResource Brush_TextBlock_Inactivity}">
+        <TextBlock Grid.Column="2" Grid.Row="0" VerticalAlignment="Bottom" Margin="50,0,12,3" FontSize="13px" Foreground="{DynamicResource Brush_TextBlock_Inactivity}">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource TextDefault}">
                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -43,7 +43,7 @@
             </TextBlock.Style>
             <Run Text="{DynamicResource connecting}"/><InlineUIContainer BaselineAlignment="Baseline">
                 <Border Width="16" Background="Transparent" VerticalAlignment="Bottom" Margin="0,0,0,-2">
-                    <TextBlock x:Name="DotText" Style="{StaticResource TextDefault}" FontSize="14px" Foreground="{StaticResource Brush_TextBlock_Inactivity}">
+                    <TextBlock x:Name="DotText" Style="{StaticResource TextDefault}" FontSize="14px" Foreground="{DynamicResource Brush_TextBlock_Inactivity}">
                         <TextBlock.Triggers>
                             <EventTrigger RoutedEvent="FrameworkElement.Loaded">
                                 <BeginStoryboard>
@@ -63,7 +63,7 @@
             </InlineUIContainer>
         </TextBlock>
 
-        <TextBlock Grid.Column="2" Grid.Row="0" VerticalAlignment="Bottom" Margin="30,0,12,3" FontFamily="{StaticResource Play}" FontSize="13px" Foreground="{StaticResource Brush_TextBlock_Inactivity}">
+        <TextBlock Grid.Column="2" Grid.Row="0" VerticalAlignment="Bottom" Margin="30,0,12,3" FontFamily="{StaticResource Play}" FontSize="13px" Foreground="{DynamicResource Brush_TextBlock_Inactivity}">
             <TextBlock.Style>
                 <Style TargetType="TextBlock" BasedOn="{StaticResource TextDefault}">
                     <Setter Property="Visibility" Value="Visible"/>
@@ -79,7 +79,7 @@
             <Run x:Name="SizeByte" Text="0/0"/>
         </TextBlock>
 
-        <ProgressBar x:Name="ProgressDownload" Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2" Value="0" Foreground="{StaticResource Brush_Accent}" Height="4" Margin="0,4,12,0" VerticalAlignment="Top"/>
+        <ProgressBar x:Name="ProgressDownload" Grid.Column="1" Grid.Row="1" Grid.ColumnSpan="2" Value="0" Foreground="{DynamicResource Brush_Accent}" Height="4" Margin="0,4,12,0" VerticalAlignment="Top"/>
     </Grid>
 
 </ui:FluentWindow>
