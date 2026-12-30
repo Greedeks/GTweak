@@ -48,6 +48,7 @@
     <v:String x:Key="warn_import_noty">Este arquivo não é adequado para importação</v:String>
     <v:String x:Key="empty_import_noty">Este arquivo está vazio, a aplicação de ajustes não é possível</v:String>
     <v:String x:Key="export_success_noty">Suas configurações foram exportadas com sucesso</v:String>
+    <v:String x:Key="export_error_noty">Failed to save the settings file, please choose another location or try again</v:String>
     <v:String x:Key="success_onedrive_noty">A recuperação do OneDrive está em andamento e levará um tempo</v:String>
     <v:String x:Key="error_onedrive_noty">Arquivo de configuração do OneDrive ausente, recuperação impossível</v:String>
     <v:String x:Key="warn_wd_noty">Aguarde a conclusão do processo seguida da reinicialização do sistema</v:String>

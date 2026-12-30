@@ -48,6 +48,7 @@
     <v:String x:Key="warn_import_noty">Questo file non è adatto per l'importazione</v:String>
     <v:String x:Key="empty_import_noty">Questo file è vuoto, l'applicazione delle modifiche non è possibile</v:String>
     <v:String x:Key="export_success_noty">Le impostazioni sono state esportate con successo</v:String>
+    <v:String x:Key="export_error_noty">Failed to save the settings file, please choose another location or try again</v:String>
     <v:String x:Key="success_onedrive_noty">Il ripristino di OneDrive è in corso e richiederà un po' di tempo</v:String>
     <v:String x:Key="error_onedrive_noty">File di configurazione di OneDrive mancante, ripristino impossibile</v:String>
     <v:String x:Key="warn_wd_noty">Attendere il completamento del processo seguito dal riavvio del sistema</v:String>

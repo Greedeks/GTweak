@@ -36,12 +36,49 @@ namespace GTweak.Modules.Managers
             }
         }
 
-        internal static void Save(JObject root, string targetPath)
+        internal static bool Save(JObject root, string targetPath)
         {
-            if (root != null && !string.IsNullOrWhiteSpace(targetPath))
+            if (root == null || string.IsNullOrWhiteSpace(targetPath))
             {
-                try { File.WriteAllText(targetPath, root.ToString()); }
-                catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+                return false;
+            }
+
+            string tempPath = null;
+
+            try
+            {
+                string destination = Path.GetFullPath(targetPath);
+                string directory = Path.GetDirectoryName(destination);
+
+                if (string.IsNullOrEmpty(directory))
+                {
+                    return false;
+                }
+
+                tempPath = Path.Combine(directory, Path.GetRandomFileName());
+
+                using (FileStream filestream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+                using (StreamWriter writer = new StreamWriter(filestream))
+                {
+                    writer.Write(root.ToString());
+                }
+
+                if (File.Exists(destination))
+                {
+                    File.Replace(tempPath, destination, null);
+                }
+                else
+                {
+                    File.Move(tempPath, destination);
+                }
+
+                return true;
+            }
+            catch (Exception ex)
+            {
+                FileDirectoryHelper.DeleteFile(tempPath);
+                ErrorLogger.LogDebug(ex);
+                return false;
             }
         }
 

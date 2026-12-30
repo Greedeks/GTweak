@@ -151,9 +151,15 @@ namespace GTweak.Core.ViewModel
 
             if (vistaSaveFileDialog.ShowDialog() == true)
             {
-                JsonConfigManager.Save(_сonfig, vistaSaveFileDialog.FileName);
-                NotificationManager.Info("export_success_noty").Perform();
-                window?.Close();
+                if (JsonConfigManager.Save(_сonfig, vistaSaveFileDialog.FileName))
+                {
+                    NotificationManager.Info("export_success_noty").Perform();
+                    window?.Close();
+                }
+                else
+                {
+                    NotificationManager.Warn("export_error_noty").Perform();
+                }
             }
         }
 

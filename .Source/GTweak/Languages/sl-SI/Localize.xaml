@@ -48,6 +48,7 @@
     <v:String x:Key="warn_import_noty">Ta datoteka ni primerna za uvoz</v:String>
     <v:String x:Key="empty_import_noty">Ta datoteka je prazna, uporaba popravkov ni mogoča</v:String>
     <v:String x:Key="export_success_noty">Vaše nastavitve so bile uspešno izvožene</v:String>
+    <v:String x:Key="export_error_noty">Failed to save the settings file, please choose another location or try again</v:String>
     <v:String x:Key="success_onedrive_noty">Obnavljanje OneDrive poteka, kar bo trajalo nekaj časa</v:String>
     <v:String x:Key="error_onedrive_noty">Namestitvena datoteka OneDrive manjka, obnovitev ni mogoča</v:String>
     <v:String x:Key="warn_wd_noty">Počakajte na dokončanje postopka, ki mu sledi ponovni zagon sistema</v:String>
