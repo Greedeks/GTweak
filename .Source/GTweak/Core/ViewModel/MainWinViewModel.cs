@@ -197,7 +197,7 @@ namespace GTweak.Core.ViewModel
 
             foreach (string code in GlobalOptions.AvailableLangs)
             {
-                Languages.Add(new MainWindowModel.LanguageItem { Code = code, Display = dictionary[$"{code.Replace("-", "_")}"] as string ?? code });
+                Languages.Add(new MainWindowModel.LanguageItem { Code = code, Display = dictionary[code] as string ?? code });
             }
 
             SelectedLanguage = GlobalOptions.AvailableLangs.Contains(GlobalOptions.Language) ? GlobalOptions.Language : GlobalOptions.AvailableLangs.FirstOrDefault();

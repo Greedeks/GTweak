@@ -15,7 +15,7 @@ namespace GTweak.Modules.Common
 {
     internal sealed class GlobalOptions
     {
-        internal static readonly string[] AvailableLangs = new ResourceDictionary { Source = new Uri("Languages/LanguageCatalog.xaml", UriKind.Relative) }.Keys.Cast<string>().Select(key => key.Replace("_", "-")).OrderBy(locale => locale, StringComparer.OrdinalIgnoreCase).ToArray();
+        internal static readonly string[] AvailableLangs = new ResourceDictionary { Source = new Uri("Languages/LanguageCatalog.xaml", UriKind.Relative) }.Keys.Cast<string>().OrderBy(locale => locale, StringComparer.OrdinalIgnoreCase).ToArray();
         internal static readonly string[] AvailableThemes = { "Dark", "Light" };
 
         internal static (string Full, string Short) CurrentRelease => (Assembly.GetEntryAssembly()?.GetCustomAttribute<AssemblyInformationalVersionAttribute>()?.InformationalVersion ?? string.Empty) is var raw ? (raw, raw.Split(' ').Last().Trim()) : (string.Empty, string.Empty);
@@ -29,7 +29,7 @@ namespace GTweak.Modules.Common
         internal static bool EnableIpBlur { get => AppOptions.Get(true); set => AppOptions.Set(value); }
         internal static bool EnableSound { get => AppOptions.Get(true); set => AppOptions.Set(value); }
         internal static int VolumeLevel { get => AppOptions.Get(50); set => AppOptions.Set(value); }
-        internal static string Language { get => AppOptions.Get(HardwareProvider.GetCurrentSystemLang().Code); set => AppOptions.Set(value); }
+        internal static string Language { get => AppOptions.Get(HardwareProvider.GetCurrentSystemLang().Tag); set => AppOptions.Set(value); }
         internal static string Theme { get => AppOptions.Get(AvailableThemes[0]); set => AppOptions.Set(value); }
         internal static string AddonsPath { get => AppOptions.Get(PathTargets.Folders.Desktop); set => AppOptions.Set(value); }
         internal static string DownloadPath { get => AppOptions.Get(PathTargets.Folders.Desktop); set => AppOptions.Set(value); }

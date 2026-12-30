@@ -83,21 +83,10 @@ namespace GTweak
         {
             set
             {
-                var (code, region) = HardwareProvider.GetCurrentSystemLang();
-
-                value ??= $"{code}-{region}";
-
                 ResourceDictionary dictionary = new ResourceDictionary
                 {
-                    Source = value switch
-                    {
-                        _ when string.Equals(value, "be", StringComparison.OrdinalIgnoreCase) || value.StartsWith("be-", StringComparison.OrdinalIgnoreCase) => GetResourceUri("ru"),
-                        _ when GlobalOptions.AvailableLangs.Any(locale => string.Equals(locale, value, StringComparison.OrdinalIgnoreCase)) => GetResourceUri(value),
-                        _ when value.Contains('-') && GlobalOptions.AvailableLangs.Any(locale => string.Equals(locale, value.Split('-')[0], StringComparison.OrdinalIgnoreCase)) => GetResourceUri(value.Split('-')[0]),
-                        _ => GetResourceUri("en")
-                    }
+                    Source = GetResourceUri(GlobalOptions.AvailableLangs.Contains(value, StringComparer.OrdinalIgnoreCase) ? value : "en")
                 };
-
 
                 List<ResourceDictionary> oldDictionaries = Current.Resources.MergedDictionaries.Where(d => d.Source != null && d.Source.OriginalString.StartsWith("Languages/")).ToList();
 

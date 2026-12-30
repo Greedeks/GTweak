@@ -29,11 +29,16 @@ namespace GTweak.Modules.Configuration
 
         internal static bool isMsftAvailable = false;
 
-        internal static (string Code, string Region) GetCurrentSystemLang()
+        internal static (string Code, string Tag) GetCurrentSystemLang()
         {
             CultureInfo culture = CultureInfo.CurrentUICulture;
-            string[] parts = culture.Name.Split('-');
-            return (culture.TwoLetterISOLanguageName.ToLowerInvariant(), parts.Length > 1 ? parts[1].ToUpperInvariant() : string.Empty);
+            string code = culture.TwoLetterISOLanguageName.ToLowerInvariant();
+
+            return (code, code switch
+            {
+                "be" => "ru",
+                _ => GlobalOptions.AvailableLangs.FirstOrDefault(locale => string.Equals(locale, culture.Name, StringComparison.OrdinalIgnoreCase)) ?? (GlobalOptions.AvailableLangs.Contains(code, StringComparer.OrdinalIgnoreCase) ? code : "en")
+            });
         }
 
         internal ImageSource GetProfileImage()

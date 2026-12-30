@@ -6,7 +6,7 @@
      - Write the language name in its native form (e.g., Français, 한국어).
      - In parentheses () always write the short English abbreviation of the language.
      - If there are regional variants, use the country code (e.g., Portuguese (BR) for Brazilian, Portuguese (PT) for European).
-     - The keys should be in lowercase and use underscores instead of hyphens (e.g., pt_br, zh_tw).
+     - The keys should be in lowercase and use hyphens (e.g., pt-br, zh-tw).
      - The display order does not depend on this list - it will be sorted by code anyway. 
     -->
 
@@ -17,12 +17,12 @@
     <v:String x:Key="it">Italiano (IT)</v:String>
     <v:String x:Key="ko">한국어 (KO)</v:String>
     <v:String x:Key="pl">Polski (PL)</v:String>
-    <v:String x:Key="pt_br">Português (BR)</v:String>
+    <v:String x:Key="pt-br">Português (BR)</v:String>
     <v:String x:Key="ru">Русский (RU)</v:String>
-	<v:String x:Key="sl_si">Slovenščina (SI)</v:String>
+	<v:String x:Key="sl-si">Slovenščina (SI)</v:String>
     <v:String x:Key="uk">Українська (UK)</v:String>
-    <v:String x:Key="zh_tw">繁體中文 (TW)</v:String>
-    <v:String x:Key="zh_cn">简体中文 (CN)</v:String>
+    <v:String x:Key="zh-tw">繁體中文 (TW)</v:String>
+    <v:String x:Key="zh-cn">简体中文 (CN)</v:String>
     <v:String x:Key="tr">Türkçe (TR)</v:String>
     <v:String x:Key="th">ไทย (TH)</v:String>
     
