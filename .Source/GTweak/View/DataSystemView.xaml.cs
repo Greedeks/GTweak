@@ -19,7 +19,7 @@ namespace GTweak.View
     public partial class DataSystemView : UserControl, IViewMarker
     {
         private readonly HardwareProvider _hardwareProvider = new HardwareProvider();
-        private readonly BackgroundQueueManager backgroundQueue = new BackgroundQueueManager();
+        private MonitorSession _session;
         private TimerControlManager _timer = default;
 
         public DataSystemView()
@@ -36,6 +36,7 @@ namespace GTweak.View
             {
                 App.LanguageChanged -= OnLanguageChanged;
                 _timer.Stop();
+                _session.Stop();
             };
         }
 
@@ -49,29 +50,71 @@ namespace GTweak.View
 
         private void StartMonitoringData()
         {
-            _timer = new TimerControlManager(TimeSpan.Zero, TimerControlManager.TimerMode.CountUp, async time =>
-            {
-                if ((int)time.TotalSeconds % 2 == 0)
+            _session = new MonitorSession(
+                () => Task.WhenAll(_hardwareProvider.GetTotalProcessorUsage(), _hardwareProvider.GetPhysicalAvailableMemory(),
+                    _hardwareProvider.GetProcessCount(), _hardwareProvider.GetServicesCount()),
+                _hardwareProvider.GetUserIpAddress,
+                () =>
                 {
-                    await backgroundQueue.QueueTask(async () =>
+                    if (DataContext is DataSystemViewModel vm)
                     {
-                        await Task.WhenAll(_hardwareProvider.GetTotalProcessorUsage(), _hardwareProvider.GetPhysicalAvailableMemory(), _hardwareProvider.GetProcessCount(), _hardwareProvider.GetServicesCount());
-                    });
+                        vm.UpdateModel();
+                        vm.RefreshStates();
+                    }
+                });
+            _timer = new TimerControlManager(TimeSpan.Zero, TimerControlManager.TimerMode.CountUp, _session.Tick);
+        }
 
-                    _ = Dispatcher.BeginInvoke(new Action(() =>
-                    {
-                        if (DataContext as DataSystemViewModel is var vm && vm != null)
-                        {
-                            vm.UpdateModel();
-                            vm.RefreshStates();
-                        }
-                    }));
-                }
-                if ((int)time.TotalSeconds % 5 == 0)
+        internal sealed class MonitorSession
+        {
+            private readonly Func<Task> _sample;
+            private readonly Func<Task> _lookup;
+            private readonly Action _refresh;
+            private Task _sampling = Task.CompletedTask;
+            // IP data is shared across page instances. Do not start a second lookup on navigation.
+            private static Task _lookupTask = Task.CompletedTask;
+            private bool _stopped;
+
+            internal MonitorSession(Func<Task> sample, Func<Task> lookup, Action refresh)
+            {
+                _sample = sample;
+                _lookup = lookup;
+                _refresh = refresh;
+            }
+
+            internal void Stop() => _stopped = true;
+
+            // Timer ticks and view model updates run on the dispatcher.
+            internal void Tick(TimeSpan elapsed)
+            {
+                if (_stopped) { return; }
+
+                int seconds = (int)elapsed.TotalSeconds;
+                if (seconds % 2 == 0 && _sampling.IsCompleted)
                 {
-                    await backgroundQueue.QueueTask(async delegate { await _hardwareProvider.GetUserIpAddress(); });
+                    _sampling = SampleAsync();
                 }
-            });
+                if (seconds % 5 == 0 && _lookupTask.IsCompleted)
+                {
+                    _lookupTask = LookupAsync(_lookup);
+                }
+            }
+
+            private async Task SampleAsync()
+            {
+                try
+                {
+                    await Task.Run(_sample);
+                    if (!_stopped) { _refresh(); }
+                }
+                catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+            }
+
+            private static async Task LookupAsync(Func<Task> lookup)
+            {
+                try { await Task.Run(lookup).ConfigureAwait(false); }
+                catch (Exception ex) { ErrorLogger.LogDebug(ex); }
+            }
         }
 
         private void HandleCopyingData_PreviewMouseDown(object sender, MouseButtonEventArgs e)
