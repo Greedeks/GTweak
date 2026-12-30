@@ -1,8 +1,9 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Diagnostics;
 using System.IO;
 using System.Text;
-using GTweak.Modules.Common;
 using GTweak.Modules.Helpers;
 using GTweak.Modules.Managers;
 using Microsoft.Win32;
@@ -57,50 +58,87 @@ namespace GTweak.Modules.Maintenance
                 return false;
             }
 
-            try
-            {
-                using RegistryKey key = baseKey.OpenSubKey(subKey);
-                return key != null;
-            }
-            catch { return false; }
+            using RegistryKey key = baseKey.OpenSubKey(subKey);
+            return key != null;
         }
 
         internal void Export(string fileName)
         {
-            FileDirectoryHelper.CreateDirectory(PathTargets.Folders.Workspace);
-
-            List<string> tempFiles = new List<string>();
             try
             {
-                foreach (string path in RegistryPaths)
-                {
-                    if (!RegistryKeyExists(path))
-                    {
-                        continue;
-                    }
-
-                    string tempFile = Path.Combine(PathTargets.Folders.Workspace, Path.GetRandomFileName() + ".reg");
-                    tempFiles.Add(tempFile);
-
-                    using Process proc = Process.Start(new ProcessStartInfo("reg.exe", $"EXPORT \"{path}\" \"{tempFile}\" /y")
-                    {
-                        CreateNoWindow = true,
-                        UseShellExecute = false
-                    });
-                    proc.WaitForExit();
-                }
-
-                using StreamWriter writer = new StreamWriter(fileName, false, Encoding.Unicode);
-                foreach (string file in tempFiles)
-                {
-                    writer.WriteLine(File.ReadAllText(file, Encoding.Unicode));
-                }
+                WriteBackup(fileName, RegistryPaths.Where(RegistryKeyExists), ExportSection);
             }
-            catch { NotificationManager.Warn("error_reg_exporter_noty").Perform(); }
+            catch
+            {
+                NotificationManager.Warn("error_reg_exporter_noty").Perform();
+                return;
+            }
+            NotificationManager.Info("success_reg_exporter_noty").WithDelay(500).Perform();
+        }
+
+        private static int ExportSection(string path, string file)
+        {
+            using Process proc = Process.Start(new ProcessStartInfo("reg.exe", $"EXPORT \"{path}\" \"{file}\" /y")
+            {
+                CreateNoWindow = true,
+                UseShellExecute = false
+            });
+            proc.WaitForExit();
+            return proc.ExitCode;
+        }
+
+        private static void WriteBackup(string fileName, IEnumerable<string> paths, Func<string, string, int> export)
+        {
+            const string header = "Windows Registry Editor Version 5.00";
+            string destination = Path.GetFullPath(fileName);
+            string staged = Path.Combine(Path.GetDirectoryName(destination), Path.GetRandomFileName());
+            bool hasSections = false;
+            var stream = new FileStream(staged, FileMode.CreateNew, FileAccess.Write, FileShare.None);
+            try
+            {
+                using (stream)
+                using (var writer = new StreamWriter(stream, Encoding.Unicode))
+                {
+                    writer.WriteLine(header);
+                    foreach (string path in paths)
+                    {
+                        string part = Path.GetTempFileName();
+                        try
+                        {
+                            if (export(path, part) != 0)
+                            {
+                                throw new IOException($"Registry export failed for {path}.");
+                            }
+
+                            using var reader = new StreamReader(part, Encoding.Unicode);
+                            if (reader.ReadLine() != header)
+                            {
+                                throw new InvalidDataException($"Invalid registry export for {path}.");
+                            }
+                            string first;
+                            do { first = reader.ReadLine(); } while (first != null && first.Length == 0);
+                            if (!string.Equals(first, $"[{path}]", StringComparison.OrdinalIgnoreCase))
+                            {
+                                throw new InvalidDataException($"Missing registry key {path}.");
+                            }
+
+                            writer.WriteLine();
+                            writer.WriteLine(first);
+                            string line;
+                            while ((line = reader.ReadLine()) != null) { writer.WriteLine(line); }
+                            hasSections = true;
+                        }
+                        finally { FileDirectoryHelper.DeleteFile(part); }
+                    }
+                    if (!hasSections) { throw new InvalidDataException("No registry keys to export."); }
+                }
+
+                if (File.Exists(destination)) { File.Replace(staged, destination, null); }
+                else { File.Move(staged, destination); }
+            }
             finally
             {
-                FileDirectoryHelper.DeleteFile(tempFiles.ToArray());
-                NotificationManager.Info("success_reg_exporter_noty").WithDelay(500).Perform();
+                FileDirectoryHelper.DeleteFile(staged);
             }
         }
     }
