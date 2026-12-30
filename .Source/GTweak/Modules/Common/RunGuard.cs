@@ -61,7 +61,7 @@ namespace GTweak.Modules.Common
         {
             await Task.Run(() => new HardwareProvider().GetOperatingSystemInfo());
 
-            if ((HardwareData.OS.IsWin11 || HardwareData.OS.IsWin10) && HardwareData.OS.Build.CompareTo(18362.116m) >= 0)
+            if ((HardwareData.OS.IsWin11 || HardwareData.OS.IsWin10) && HardwareData.OS.CompareBuild(18362, 116) >= 0)
             {
                 return;
             }

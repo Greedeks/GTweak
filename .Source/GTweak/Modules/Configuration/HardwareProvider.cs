@@ -174,7 +174,12 @@ namespace GTweak.Modules.Configuration
                         string data = new string[] { "Caption", "Description" }.Select(p => managementObj[p] as string).FirstOrDefault(s => !string.IsNullOrWhiteSpace(s)) ?? string.Empty;
                         OS.Name = $"{(data.Contains('W') ? data.Substring(data.IndexOf('W')) : data)} {Regex.Replace(managementObj["OSArchitecture"]?.ToString() ?? string.Empty, @"\-.+", "-bit")} {(!string.IsNullOrWhiteSpace(release) ? $"({release})" : string.Empty)}\n";
                         OS.Version = $"{managementObj["Version"]?.ToString() ?? "0"}.{revisionNumber}\n";
-                        OS.Build = decimal.TryParse($"{Convert.ToString(managementObj["BuildNumber"])}.{revisionNumber}", NumberStyles.AllowDecimalPoint, CultureInfo.InvariantCulture, out decimal result) ? result : decimal.TryParse(Registry.GetValue(regPath, "CurrentBuild", "0")?.ToString(), out result) ? result : 0;
+                        if (!int.TryParse(managementObj["BuildNumber"]?.ToString(), out int build))
+                        {
+                            int.TryParse(Registry.GetValue(regPath, "CurrentBuild", "0")?.ToString(), out build);
+                        }
+                        OS.Build = build;
+                        OS.Revision = revisionNumber;
                     }
                 }
             }

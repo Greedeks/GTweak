@@ -9,7 +9,9 @@ namespace GTweak.Modules.Configuration
         {
             internal string Name { get; set; } = string.Empty;
             internal string Version { get; set; } = string.Empty;
-            internal decimal Build { get; set; } = default;
+            internal int Build { get; set; }
+            internal int Revision { get; set; }
+            internal int CompareBuild(int build, int revision = 0) => (Build, Revision).CompareTo((build, revision));
             internal bool IsWin10 => Name.Contains("10");
             internal bool IsWin11 => Name.Contains("11");
         }
