@@ -46,6 +46,7 @@ namespace GTweak.Modules.Common
                 "https://reallyfreegeoip.org/json/",
                 "https://get.geojs.io/v1/ip/geo.json",
                 "https://api.ip.sb/geoip",
+                "https://api.ip2location.io/",
                 "https://whois.pconline.com.cn/ipJson.jsp?json=true",
                 "http://ip-api.com/json/"
             });
