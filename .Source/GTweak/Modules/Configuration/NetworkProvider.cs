@@ -57,7 +57,9 @@ namespace GTweak.Modules.Configuration
 
         internal static bool isIPAddressFormatValid = false;
 
-        internal static string GetConnectionResourceKey() => CurrentConnection switch
+        internal static string GetConnectionResourceKey() => GetConnectionResourceKey(CurrentConnection);
+
+        private static string GetConnectionResourceKey(ConnectionStatus status) => status switch
         {
             ConnectionStatus.Lose => "connection_lose_sysinfo",
             ConnectionStatus.Block => "connection_block_sysinfo",
@@ -114,15 +116,19 @@ namespace GTweak.Modules.Configuration
 
         internal async Task GetUserIpAddress()
         {
-            if (await IsNetworkAvailable())
-            {
-                bool hadLimited = false, hadBlock = false;
+            await RefreshIpAddressAsync(sharedClient, await IsNetworkAvailable());
+        }
 
+        private static async Task RefreshIpAddressAsync(HttpClient client, bool networkAvailable)
+        {
+            bool hadLimited = false, hadBlock = false;
+            if (networkAvailable)
+            {
                 foreach (string url in PathTargets.Links.IpServices)
                 {
                     try
                     {
-                        using HttpResponseMessage response = await sharedClient.GetAsync(url);
+                        using HttpResponseMessage response = await client.GetAsync(url);
 
                         if (!response.IsSuccessStatusCode)
                         {
@@ -138,42 +144,22 @@ namespace GTweak.Modules.Configuration
                             CurrentConnection = ConnectionStatus.Available;
                             UserIPAddress = ipMetadata.Ip;
                             UserCountryCode = ipMetadata.Country;
-                            break;
+                            isIPAddressFormatValid = true;
+                            return;
                         }
 
                         hadBlock = true;
                     }
                     catch { hadLimited = true; }
                 }
-
-                if (CurrentConnection != ConnectionStatus.Available)
-                {
-                    if (hadLimited)
-                    {
-                        CurrentConnection = ConnectionStatus.Limited;
-                    }
-                    else if (hadBlock)
-                    {
-                        CurrentConnection = ConnectionStatus.Block;
-                    }
-                    else
-                    {
-                        CurrentConnection = ConnectionStatus.Lose;
-                    }
-                }
-            }
-            else
-            {
-                CurrentConnection = ConnectionStatus.Lose;
             }
 
-            string key = GetConnectionResourceKey();
-            if (key != null)
-            {
-                UserCountryCode = string.Empty;
-                UserIPAddress = Application.Current.Resources[key] as string ?? string.Empty;
-            }
-            isIPAddressFormatValid = UserIPAddress.Any(char.IsDigit);
+            ConnectionStatus failure = hadLimited ? ConnectionStatus.Limited :
+                hadBlock ? ConnectionStatus.Block : ConnectionStatus.Lose;
+            CurrentConnection = failure;
+            UserCountryCode = string.Empty;
+            UserIPAddress = Application.Current.Resources[GetConnectionResourceKey(failure)] as string ?? string.Empty;
+            isIPAddressFormatValid = false;
         }
 
         internal async Task ValidateVersionUpdates()
